@@ -20,7 +20,7 @@ import { OrdersProvider } from "./features/orders";
 import { CashRegisterProvider } from "./features/cash-register";
 import { ExtrasProvider } from "./features/extras";
 import { SessionProvider, type ProfileInfo } from "./features/profile";
-import { login, logout } from "./features/auth";
+import { getSavedProfile, login, logout } from "./features/auth";
 import { errorMessage } from "./lib/api";
 import { useScrollToSection } from "./lib/useScrollToSection";
 import { UsersProvider } from "./features/users";
@@ -28,8 +28,8 @@ import { TasksProvider } from "./features/tasks";
 import NotificationHost from "./components/ui/NotificationHost";
 
 function App() {
-  // Perfil de quien inició sesión; null = no hay sesión
-  const [sessionProfile, setSessionProfile] = useState<ProfileInfo | null>(null);
+  // Perfil de quien inició sesión; lee localStorage al iniciar para mantener la sesión tras F5
+  const [sessionProfile, setSessionProfile] = useState<ProfileInfo | null>(() => getSavedProfile());
   const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
   // Sección a la que debe hacer scroll el buscador del Topbar (null = ninguna)
   const [pendingSection, setPendingSection] = useState<string | null>(null);
@@ -114,31 +114,31 @@ function App() {
 
   return (
     <>
-    <SessionProvider initialProfile={sessionProfile}>
-      <UsersProvider>
-        <TasksProvider>
-          <InventoryProvider>
-            <MenuProvider>
-              <ExtrasProvider>
-                <OrdersProvider>
-                  <CashRegisterProvider>
-                    <MainLayout
-                      currentPage={currentPage}
-                      onNavigate={setCurrentPage}
-                      onLogout={handleLogout}
-                      onSearchSelect={handleSearchSelect}
-                    >
-                      {renderCurrentPage()}
-                    </MainLayout>
-                  </CashRegisterProvider>
-                </OrdersProvider>
-              </ExtrasProvider>
-            </MenuProvider>
-          </InventoryProvider>
-        </TasksProvider>
-      </UsersProvider>
-    </SessionProvider>
-    <NotificationHost />
+      <SessionProvider initialProfile={sessionProfile}>
+        <UsersProvider>
+          <TasksProvider>
+            <InventoryProvider>
+              <MenuProvider>
+                <ExtrasProvider>
+                  <OrdersProvider>
+                    <CashRegisterProvider>
+                      <MainLayout
+                        currentPage={currentPage}
+                        onNavigate={setCurrentPage}
+                        onLogout={handleLogout}
+                        onSearchSelect={handleSearchSelect}
+                      >
+                        {renderCurrentPage()}
+                      </MainLayout>
+                    </CashRegisterProvider>
+                  </OrdersProvider>
+                </ExtrasProvider>
+              </MenuProvider>
+            </InventoryProvider>
+          </TasksProvider>
+        </UsersProvider>
+      </SessionProvider>
+      <NotificationHost />
     </>
   );
 }
