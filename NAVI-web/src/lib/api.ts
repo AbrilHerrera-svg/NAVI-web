@@ -2,21 +2,38 @@
 // si el servidor responde 401 (el token dura 1 h), pide uno nuevo con el
 // refreshToken y repite la petición una vez.
 const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api';
+const TOKENS_STORAGE_KEY = 'navi_tokens';
 
 interface Tokens {
   token: string;
   refreshToken: string;
 }
 
-// En memoria: se pierde al recargar la página (hay que volver a iniciar sesión).
-let tokens: Tokens | null = null;
+const loadTokens = (): Tokens | null => {
+  const raw = localStorage.getItem(TOKENS_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as Tokens;
+  } catch {
+    return null;
+  }
+};
+
+// Se inicializa desde localStorage para sobrevivir al F5
+let tokens: Tokens | null = loadTokens();
 
 export const setTokens = (next: Tokens | null) => {
   tokens = next;
+  if (next) {
+    localStorage.setItem(TOKENS_STORAGE_KEY, JSON.stringify(next));
+  } else {
+    localStorage.removeItem(TOKENS_STORAGE_KEY);
+  }
 };
 
 export const clearTokens = () => {
   tokens = null;
+  localStorage.removeItem(TOKENS_STORAGE_KEY);
 };
 
 export class ApiError extends Error {
@@ -61,7 +78,7 @@ const refreshSession = (): Promise<boolean> => {
       .then(async (res) => {
         if (!res.ok) return false;
         const data = await res.json();
-        tokens = { token: data.token, refreshToken: data.refreshToken };
+        setTokens({ token: data.token, refreshToken: data.refreshToken });
         return true;
       })
       .catch(() => false)
