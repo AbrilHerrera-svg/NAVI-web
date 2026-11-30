@@ -20,7 +20,7 @@ import { OrdersProvider } from "./features/orders";
 import { CashRegisterProvider } from "./features/cash-register";
 import { ExtrasProvider } from "./features/extras";
 import { SessionProvider, type ProfileInfo } from "./features/profile";
-import { getSavedProfile, login, logout } from "./features/auth";
+import { canAccessPage, getDefaultPage, getSavedProfile, login, logout } from "./features/auth";
 import { errorMessage } from "./lib/api";
 import { useScrollToSection } from "./lib/useScrollToSection";
 import { UsersProvider } from "./features/users";
@@ -28,24 +28,26 @@ import { TasksProvider } from "./features/tasks";
 import NotificationHost from "./components/ui/NotificationHost";
 
 function App() {
-  // Perfil de quien inició sesión; lee localStorage al iniciar para mantener la sesión tras F5
   const [sessionProfile, setSessionProfile] = useState<ProfileInfo | null>(() => getSavedProfile());
-  const [currentPage, setCurrentPage] = useState<PageId>("dashboard");
-  // Sección a la que debe hacer scroll el buscador del Topbar (null = ninguna)
+  const [currentPage, setCurrentPage] = useState<PageId>(() =>
+    getDefaultPage(getSavedProfile()?.role)
+  );
   const [pendingSection, setPendingSection] = useState<string | null>(null);
 
   const clearPendingSection = useCallback(() => setPendingSection(null), []);
   useScrollToSection(pendingSection, clearPendingSection);
 
-  // El buscador lleva a la página elegida y, si la entrada tiene sección, hace scroll hasta ella
   const handleSearchSelect = (entry: SearchEntry) => {
+    if (!canAccessPage(sessionProfile?.role, entry.page)) return;
     setCurrentPage(entry.page);
     setPendingSection(entry.sectionId ?? null);
   };
 
   const handleLogin = async (email: string, password: string): Promise<string | null> => {
     try {
-      setSessionProfile(await login(email, password));
+      const perfil = await login(email, password);
+      setSessionProfile(perfil);
+      setCurrentPage(getDefaultPage(perfil.role));
       return null;
     } catch (error) {
       return errorMessage(error);
@@ -58,8 +60,18 @@ function App() {
     setCurrentPage("dashboard");
   };
 
-  // Renderizado dinámico según la opción seleccionada
   const renderCurrentPage = () => {
+    if (!canAccessPage(sessionProfile?.role, currentPage)) {
+      return (
+        <div className="p-8 text-center text-slate-500">
+          <h2 className="text-xl font-bold text-slate-800 mb-2">Acceso restringido</h2>
+          <p>
+            Tu rol (<span className="font-semibold">{sessionProfile?.role}</span>) no tiene permisos para acceder a esta sección.
+          </p>
+        </div>
+      );
+    }
+
     switch (currentPage) {
       case "dashboard":
         return <DashboardPage onNavigate={setCurrentPage} />;

@@ -1,5 +1,8 @@
 import * as Icons from "lucide-react";
 import naviLogo from "../../assets/navi-cohete.svg";
+import { useSession } from "../../features/profile";
+import { canAccessPage } from "../../features/auth";
+
 export type PageId =
   | "dashboard"
   | "sales"
@@ -24,12 +27,20 @@ const menuItems: { id: PageId; label: string; icon: Icons.LucideIcon }[] = [
   { id: "tasks", label: "Tareas", icon: Icons.SquareCheckBig },
   { id: "users", label: "Usuarios", icon: Icons.Users },
 ];
+
 interface SidebarProps {
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
 }
 
 export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
+  const { profile } = useSession();
+
+  // Filtra las opciones visibles según el rol del usuario en sesión
+  const visibleMenuItems = menuItems.filter((item) =>
+    canAccessPage(profile.role, item.id)
+  );
+
   return (
     <aside className="w-64 border-r border-slate-200 bg-white p-4 flex flex-col justify-between shrink-0 hidden md:flex">
       <div>
@@ -50,9 +61,9 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
           </span>
         </div>
 
-        {/* Menú de navegación dinámico */}
+        {/* Menú de navegación dinámico filtrado por rol */}
         <nav className="space-y-1 text-sm font-medium">
-          {menuItems.map((item) => {
+          {visibleMenuItems.map((item) => {
             const isActive = currentPage === item.id;
             return (
               <button
