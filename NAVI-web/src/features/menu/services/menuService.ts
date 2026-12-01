@@ -1,5 +1,5 @@
 import { peticionAuth } from "../../auth";
-import type { MenuItem, UpdateMenuItemPayload } from "../types";
+import type { CreateMenuItemPayload, MenuItem, UpdateMenuItemPayload } from "../types";
 
 // GET /api/menu
 // Los productos pueden venir sin algún campo (se capturaron a mano en Firestore),
@@ -20,4 +20,11 @@ export const actualizarProducto = (id: string, cambios: UpdateMenuItemPayload) =
   peticionAuth<{ ok: boolean }>(`/menu/${encodeURIComponent(id)}`, {
     method: "PUT",
     body: JSON.stringify(cambios),
+  });
+
+// POST /api/menu  (alta de producto nuevo)
+export const crearProducto = (datos: CreateMenuItemPayload) =>
+  peticionAuth<MenuItem>("/menu", {
+    method: "POST",
+    body: JSON.stringify(datos),
   });
