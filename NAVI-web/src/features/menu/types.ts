@@ -48,3 +48,16 @@ export interface UpdateMenuItemPayload {
   available?: boolean;
   status?: MenuItem['status'];
 }
+
+// Lo que se manda en POST /api/menu para dar de alta un producto nuevo.
+export interface CreateMenuItemPayload {
+  name: string;
+  category: string;
+  priceMed?: number;
+  priceGde?: number;
+  priceSingle?: number;
+  prepTime: string;
+  available: boolean;
+  status: MenuItem['status'];
+  weekendOnly?: boolean;
+}
