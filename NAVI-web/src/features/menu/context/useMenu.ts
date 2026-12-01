@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { MenuItem } from '../types';
+import type { CreateMenuItemPayload, MenuItem } from '../types';
 
 // Resultado de cualquier acción sobre un producto. Regresa { ok: false, reason } cuando
 // no se pudo hacer (error del servidor), sin tronar en silencio.
@@ -19,6 +19,8 @@ export interface MenuContextValue {
   toggleAvailable: (id: string) => Promise<MenuActionResult>;
   archiveProduct: (id: string) => Promise<MenuActionResult>;
   unarchiveProduct: (id: string) => Promise<MenuActionResult>;
+  // Da de alta un producto nuevo y lo agrega al menú en pantalla si el servidor lo acepta.
+  addProduct: (datos: CreateMenuItemPayload) => Promise<MenuActionResult & { item?: MenuItem }>;
 }
 
 export const MenuReactContext = createContext<MenuContextValue | null>(null);

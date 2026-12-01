@@ -4,6 +4,7 @@ import Button from '../../../components/ui/Button';
 import Badge from '../../../components/ui/Badge';
 import { AddIngredientModal } from './AddIngredientModal';
 import { useInventory, type RecipeLine } from '../../inventory';
+import { useMenu } from '../context/useMenu';
 import { MENU_CATEGORIES, WEEK_DAYS } from '../types';
 
 interface Props {
@@ -16,15 +17,20 @@ const inputClass =
 
 export const NewProductForm = ({ onCancel, onSubmit }: Props) => {
   const { ingredients: inventoryIngredients } = useInventory();
+  const { addProduct } = useMenu();
   const [lines, setLines] = useState<RecipeLine[]>([]);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
+  const [name, setName] = useState('');
   const [category, setCategory] = useState('');
   const [priceMed, setPriceMed] = useState('0.00');
   const [priceGde, setPriceGde] = useState('0.00');
+  const [prepTime, setPrepTime] = useState('');
   const [daysMode, setDaysMode] = useState<'todos' | 'elegir'>('todos');
   const [selectedDays, setSelectedDays] = useState<number[]>([]);
   const [status, setStatus] = useState<'Activo' | 'Inactivo'>('Activo');
+  const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleRemoveIngredient = (ingredientId: string) => {
     setLines((prev) => prev.filter((line) => line.ingredientId !== ingredientId));
@@ -34,6 +40,45 @@ export const NewProductForm = ({ onCancel, onSubmit }: Props) => {
     setSelectedDays((prev) =>
       prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]
     );
+  };
+
+  const handleSubmit = async () => {
+    if (submitting) return;
+
+    const trimmedName = name.trim();
+    if (!trimmedName || !category) {
+      setFormError('Completa al menos el nombre y la categoría.');
+      return;
+    }
+
+    const medValue = parseFloat(priceMed);
+    const gdeValue = parseFloat(priceGde);
+
+    if (!(medValue > 0) && !(gdeValue > 0)) {
+      setFormError('Indica al menos un precio mayor a 0.');
+      return;
+    }
+
+    setFormError('');
+    setSubmitting(true);
+    const result = await addProduct({
+      name: trimmedName,
+      category,
+      priceMed: medValue > 0 ? medValue : undefined,
+      priceGde: gdeValue > 0 ? gdeValue : undefined,
+      prepTime: prepTime.trim(),
+      available: status === 'Activo',
+      status,
+      weekendOnly: daysMode === 'elegir' ? true : undefined,
+    });
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setFormError(result.reason ?? 'No se pudo crear el producto.');
+      return;
+    }
+
+    onSubmit();
   };
 
   return (
@@ -51,6 +96,8 @@ export const NewProductForm = ({ onCancel, onSubmit }: Props) => {
             <label className="block text-xs font-medium text-slate-700 mb-1">Nombre del producto</label>
             <input
               type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               placeholder="ej. Chai Milk Tea"
               className="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-[#5960A1]"
             />
@@ -99,6 +146,8 @@ export const NewProductForm = ({ onCancel, onSubmit }: Props) => {
             <label className="block text-xs font-medium text-slate-700 mb-1">Tiempo de prep.</label>
             <input
               type="text"
+              value={prepTime}
+              onChange={(e) => setPrepTime(e.target.value)}
               placeholder="ej. 5 min"
               onFocus={(e) => e.target.select()}
               className={inputClass}
@@ -208,12 +257,13 @@ export const NewProductForm = ({ onCancel, onSubmit }: Props) => {
         </div>
 
         {/* Botones de acción */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          {formError && <p className="text-xs text-rose-600 font-medium mr-auto">{formError}</p>}
           <Button type="button" variant="secondary" onClick={onCancel} className="px-5 py-2">
             Cancelar
           </Button>
-          <Button type="button" onClick={onSubmit} className="px-5 py-2">
-            Crear producto
+          <Button type="button" onClick={handleSubmit} disabled={submitting} className="px-5 py-2 disabled:opacity-60 disabled:cursor-not-allowed">
+            {submitting ? 'Creando...' : 'Crear producto'}
           </Button>
         </div>
       </Card>
