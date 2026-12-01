@@ -1,3 +1,4 @@
+import { notify } from '../components/ui/notify';
 import { ProfileCard, SecurityCard, useSession } from "../features/profile";
 
 export default function ProfilePage() {
@@ -14,7 +15,7 @@ export default function ProfilePage() {
         profile={profile}
         onSave={(updated) => {
           updateProfile(updated);
-          alert("Perfil actualizado");
+          notify.success("Perfil actualizado");
         }}
       />
 

@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import Card from '../../../components/ui/Card';
 import Button from '../../../components/ui/Button';
 
@@ -12,7 +13,7 @@ export const SecurityCard = () => {
         </div>
         <Button
           variant="secondary"
-          onClick={() => alert('Funcionalidad de cambio de contraseña próximamente')}
+          onClick={() => notify.info('Funcionalidad de cambio de contraseña próximamente')}
           className="px-4 py-2"
         >
           Cambiar contraseña
