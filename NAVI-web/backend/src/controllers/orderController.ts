@@ -65,7 +65,10 @@ export const putPedido = async (req: Request, res: Response) => {
       ? ((await buscarPedido(req.params.id)) as { customerUid?: string; orderNumber?: string } | null)
       : null;
 
-    await actualizarPedido(req.params.id, req.body);
+    // Cobrar = el panel manda paymentMethod; a partir de ahí el pedido cuenta
+    // como venta. Se marca en el servidor para que el cliente no pueda fijarlo.
+    const cambios = req.body.paymentMethod ? { ...req.body, pagado: true } : req.body;
+    await actualizarPedido(req.params.id, cambios);
 
     if (req.body.status && pedidoAntes?.customerUid) {
       const cliente = await buscarUsuarioPorUid(pedidoAntes.customerUid);
