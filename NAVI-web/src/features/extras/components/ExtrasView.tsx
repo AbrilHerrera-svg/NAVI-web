@@ -24,13 +24,13 @@ export const ExtrasView = () => {
       setNombre('');
       setPrecio('');
     } else if (resultado.reason) {
-      alert(resultado.reason);
+      notify.error(resultado.reason);
     }
   };
 
   const handleToggle = async (id: string, available: boolean) => {
     const resultado = await updateExtra(id, { available: !available });
-    if (!resultado.ok && resultado.reason) alert(resultado.reason);
+    if (!resultado.ok && resultado.reason) notify.error(resultado.reason);
   };
 
   const handleEliminar = async (id: string, name: string) => {

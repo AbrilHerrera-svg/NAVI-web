@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import { type OrderItemRecord, getPrimaryAction } from '../types';
 import Card from '../../../components/ui/Card';
 import Badge from '../../../components/ui/Badge';
@@ -123,7 +124,7 @@ export const OrdersKanbanView = ({ orders, onOpenCancelModal, onAdvanceStatus, o
                   {order.status !== 'Cancelado' && order.status !== 'Recogido' && (
                     <div className="flex justify-between text-[11px] pt-1 text-slate-400 font-medium">
                       <button
-                        onClick={() => alert('Edición de pedidos próximamente')}
+                        onClick={() => notify.info('Edición de pedidos próximamente')}
                         className="hover:text-slate-700 cursor-pointer"
                       >
                         Editar

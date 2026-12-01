@@ -10,6 +10,7 @@ import { estimateOrderTime } from '../features/orders/utils/estimateOrderTime';
 import { useOrders } from '../features/orders';
 import { useInventory } from '../features/inventory';
 import { useMenu, isMenuItemOrderableToday } from '../features/menu';
+import { notify } from '../components/ui/notify';
 
 export default function NewOrderPage() {
   const { ingredients, registerSale, registerCancellation, recipesByProductId } = useInventory();
@@ -98,10 +99,9 @@ export default function NewOrderPage() {
     const result = registerSale(`Pedido mostrador · ${new Date().toLocaleTimeString('es-MX')}`, lines);
 
     if (!result.ok) {
-      alert(
-        `No se puede confirmar: no alcanza el inventario de ${result.missing
-          .map((m) => m.ingredientName)
-          .join(', ')}.`
+      notify.error(
+        `No alcanza el inventario de ${result.missing.map((m) => m.ingredientName).join(', ')}.`,
+        'No se puede confirmar'
       );
       return;
     }
@@ -124,11 +124,11 @@ export default function NewOrderPage() {
 
       if (!saved.ok) {
         registerCancellation('Reversa: pedido de mostrador no guardado', lines);
-        alert(saved.reason ?? 'No se pudo guardar el pedido. Intenta de nuevo.');
+        notify.error(saved.reason ?? 'No se pudo guardar el pedido. Intenta de nuevo.', 'No se guardó el pedido');
         return;
       }
 
-      alert(saved.reason ?? '¡Pedido confirmado y enviado a preparación!');
+      notify.success('Pedido confirmado y enviado a preparación.', 'Pedido guardado');
       setCart([]);
     } finally {
       setSaving(false);

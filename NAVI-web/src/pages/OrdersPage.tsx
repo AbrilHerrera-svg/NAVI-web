@@ -1,3 +1,4 @@
+import { notify } from '../components/ui/notify';
 import { useEffect, useState } from 'react';
 import {
   OrdersNavHeader,
@@ -51,13 +52,13 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
     setSelectedOrderId(null);
     if (!id) return;
     const result = await cancelOrder(id);
-    if (!result.ok && result.reason) alert(result.reason);
+    if (!result.ok && result.reason) notify.error(result.reason);
   };
 
   // Marcar/desmarcar un producto como preparado; si el servidor falla, se avisa.
   const handleTogglePrepared = async (orderId: string, itemIndex: number) => {
     const result = await toggleItemPrepared(orderId, itemIndex);
-    if (!result.ok && result.reason) alert(result.reason);
+    if (!result.ok && result.reason) notify.error(result.reason);
   };
 
   // "Cobrar" (Nuevo → En preparación) exige elegir método de pago primero; las demás
@@ -70,14 +71,14 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
       return;
     }
     const result = await advanceStatus(orderId);
-    if (!result.ok && result.reason) alert(result.reason);
+    if (!result.ok && result.reason) notify.error(result.reason);
   };
 
   const handleConfirmCharge = async (method: OrderPaymentMethod) => {
     if (!chargeOrderId) return;
     const result = await advanceStatus(chargeOrderId, method);
     if (!result.ok && result.reason) {
-      alert(result.reason);
+      notify.error(result.reason);
       return;
     }
     setChargeOrderId(null);
