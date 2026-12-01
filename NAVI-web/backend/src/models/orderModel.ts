@@ -1,3 +1,4 @@
+import { Timestamp } from "firebase-admin/firestore";
 import { db } from "../config/firebase";
 import { siguienteFolio } from "./counterModel";
 
@@ -15,9 +16,13 @@ export const buscarPedido = async (id: string) => {
 
 export const crearPedido = async (datos: object, customerUid?: string) => {
   const orderNumber = await siguienteFolio("orders", "#");
-  const documento = customerUid
-    ? { ...datos, customerUid, orderNumber, status: "Nuevo" }
-    : { ...datos, orderNumber, status: "Nuevo" };
+  // "creadoEn" es la fecha que usa Ventas para filtrar por periodo.
+  // "pagado" solo es true si el mostrador cobró el pedido al crearlo; un
+  // pedido de la app se marca pagado cuando el staff lo cobra (ver putPedido).
+  const { origin, paymentMethod } = datos as { origin?: string; paymentMethod?: string };
+  const pagado = origin === "Mostrador" && Boolean(paymentMethod);
+  const base = { ...datos, orderNumber, status: "Nuevo", creadoEn: Timestamp.now(), pagado };
+  const documento = customerUid ? { ...base, customerUid } : base;
   const ref = await orders.add(documento);
   return { id: ref.id, ...documento };
 };
