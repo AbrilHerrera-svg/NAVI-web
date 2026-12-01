@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import { useState } from "react";
 import Badge from "../../../components/ui/Badge";
 import Button from "../../../components/ui/Button";
@@ -88,7 +89,7 @@ export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal }: 
                   ) : (
                     <button
                       onClick={() =>
-                        alert(
+                        notify.info(
                           `${item.orderNumber} · ${item.productsSummary} · $${item.total}`
                         )
                       }
@@ -111,7 +112,7 @@ export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal }: 
                           <button
                             onClick={() => {
                               setOpenMenuId(null);
-                              alert('Edición de pedidos próximamente');
+                              notify.info('Edición de pedidos próximamente');
                             }}
                             className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 text-left cursor-pointer"
                           >

@@ -1,3 +1,4 @@
+import { notify } from '../components/ui/notify';
 import { useEffect, useState } from "react";
 import {
   BusinessInfoCard,
@@ -46,7 +47,7 @@ export default function SettingsPage() {
 
     actualizarNotificaciones(actualizadas).catch((err) => {
       setNotifications(anterior);
-      alert(`No se pudo guardar: ${errorMessage(err)}`);
+      notify.error(`No se pudo guardar: ${errorMessage(err)}`);
     });
   };
 
@@ -66,8 +67,8 @@ export default function SettingsPage() {
           onSave={(updated) => {
             setBusinessInfo(updated);
             actualizarNegocio(updated)
-              .then(() => alert("Información guardada"))
-              .catch((err) => alert(`No se pudo guardar: ${errorMessage(err)}`));
+              .then(() => notify.success("Información guardada"))
+              .catch((err) => notify.error(`No se pudo guardar: ${errorMessage(err)}`));
           }}
         />
       )}

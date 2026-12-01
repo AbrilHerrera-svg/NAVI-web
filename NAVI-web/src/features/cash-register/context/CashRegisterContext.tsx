@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { errorMessage } from '../../../lib/api';
 import { todayISO } from '../../../lib/date';
@@ -79,7 +80,7 @@ export const CashRegisterProvider = ({ children }: { children: ReactNode }) => {
     openSessionApi({ date, openedBy, initialFund })
       .then(setSession)
       .catch((error) => {
-        alert(`No se pudo abrir la caja: ${errorMessage(error)}`);
+        notify.error(`No se pudo abrir la caja: ${errorMessage(error)}`);
         setSession(null);
       });
 
@@ -88,7 +89,7 @@ export const CashRegisterProvider = ({ children }: { children: ReactNode }) => {
 
   const closeDay = (input: CloseDayInput) => {
     if (!session || session.id === 'tmp') {
-      alert('Espera un momento: la caja se está abriendo en el servidor.');
+      notify.error('Espera un momento: la caja se está abriendo en el servidor.');
       return;
     }
 
@@ -97,7 +98,7 @@ export const CashRegisterProvider = ({ children }: { children: ReactNode }) => {
     setPreviousClose(Math.round(total * 100) / 100);
 
     closeSessionApi(session.id, input).catch((error) => {
-      alert(`No se pudo cerrar la caja: ${errorMessage(error)}`);
+      notify.error(`No se pudo cerrar la caja: ${errorMessage(error)}`);
       void reload();
     });
   };

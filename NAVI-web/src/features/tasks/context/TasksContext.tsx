@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { errorMessage } from '../../../lib/api';
 import { todayISO } from '../../../lib/date';
@@ -40,7 +41,7 @@ export const TasksProvider = ({ children }: { children: ReactNode }) => {
   // El cambio se ve al instante y se guarda en el servidor; si falla, se avisa
   // y se vuelve a cargar la lista real.
   const onSaveError = (error: unknown) => {
-    alert(`No se pudo guardar en el servidor: ${errorMessage(error)}`);
+    notify.error(`No se pudo guardar en el servidor: ${errorMessage(error)}`);
     void reload();
   };
 
