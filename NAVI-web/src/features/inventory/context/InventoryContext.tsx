@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { errorMessage } from '../../../lib/api';
 import { todayISO, formatIsoDateEs } from '../../../lib/date';
@@ -86,7 +87,7 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
   // Los cambios se ven al instante; esto los guarda y, pase lo que pase, recarga lo real.
   const persist = (action: Promise<unknown>) => {
     action
-      .catch((error) => alert(`No se pudo guardar en el servidor: ${errorMessage(error)}`))
+      .catch((error) => notify.error(`No se pudo guardar en el servidor: ${errorMessage(error)}`))
       .finally(() => void reload());
   };
 
@@ -253,7 +254,7 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
   const updateRecipe = (productId: string, lines: RecipeLine[]) => {
     setRecipesByProductId((prev) => ({ ...prev, [productId]: lines }));
     saveRecipeApi(productId, lines).catch((error) => {
-      alert(`No se pudo guardar la receta: ${errorMessage(error)}`);
+      notify.error(`No se pudo guardar la receta: ${errorMessage(error)}`);
       listRecipesApi().then(setRecipesByProductId).catch(() => undefined);
     });
   };

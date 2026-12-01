@@ -1,3 +1,4 @@
+import { notify } from '../components/ui/notify';
 import {
   CashRegisterHeader,
   OpeningCard,
@@ -90,7 +91,7 @@ export default function CashRegisterPage() {
         blockedReason={blockedReason}
         onCloseDay={(input) => {
           closeDay(input);
-          alert('¡Día cerrado!');
+          notify.success('¡Día cerrado!');
         }}
       />
     </div>

@@ -1,3 +1,4 @@
+import { notify } from '../components/ui/notify';
 import { useState } from 'react';
 import {
   MenuNavHeader,
@@ -31,7 +32,7 @@ export default function MenuPage() {
 
   // Si el servidor no pudo guardar el cambio, se avisa.
   const alertIfFailed = (result: { ok: boolean; reason?: string }) => {
-    if (!result.ok && result.reason) alert(result.reason);
+    if (!result.ok && result.reason) notify.error(result.reason);
   };
 
   // Prender/apagar disponibilidad

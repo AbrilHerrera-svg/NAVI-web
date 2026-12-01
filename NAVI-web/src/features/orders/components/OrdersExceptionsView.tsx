@@ -1,3 +1,4 @@
+import { notify } from '../../../components/ui/notify';
 import Card from '../../../components/ui/Card';
 import Badge from '../../../components/ui/Badge';
 import Button from '../../../components/ui/Button';
@@ -10,7 +11,7 @@ interface Props {
 
 export const OrdersExceptionsView = ({ exceptions, onResolve }: Props) => {
   const handleResolve = (id: string, actionLabel: string) => {
-    alert(`"${actionLabel}" aplicado — excepción resuelta`);
+    notify.success(`"${actionLabel}" aplicado — excepción resuelta`);
     onResolve(id);
   };
 
