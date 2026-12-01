@@ -65,6 +65,21 @@ const aNumero = (valor: unknown): number =>
 
 const aTexto = (valor: unknown): string => (typeof valor === "string" ? valor : "");
 
+// Los pedidos de la app móvil no mandan "cart", solo un resumen con formato
+// "Nombre x2, Otro x1" (ver servicio_pedidos.dart). Lo convertimos en renglones.
+// No hay id ni precio por producto, así que el nombre hace de id.
+const desglosarResumen = (resumen: string): ItemOrden[] =>
+  resumen
+    .split(",")
+    .map((parte) => parte.trim())
+    .filter((parte) => parte.length > 0)
+    .map((parte) => {
+      const coincidencia = parte.match(/^(.*)\sx(\d+)$/);
+      const nombre = (coincidencia ? coincidencia[1] : parte).trim();
+      const cantidad = coincidencia ? Number(coincidencia[2]) : 1;
+      return { cantidad, itemID: nombre, nombre, notas: "", precioUnitario: 0 };
+    });
+
 // ---------- consultas ----------
 
 // Pedidos creados entre "desde" (incluido) y "hasta" (excluido)
@@ -77,46 +92,55 @@ export const ordenesEntre = async (desde: Date, hasta: Date): Promise<Orden[]> =
 
   return snap.docs.map((doc) => {
     const d = doc.data();
-    const items: ItemOrden[] = Array.isArray(d.items)
-      ? d.items.map((it: Record<string, unknown>) => ({
-          cantidad: aNumero(it.cantidad),
-          itemID: aTexto(it.itemID),
-          nombre: aTexto(it.nombre),
-          notas: aTexto(it.notas),
-          precioUnitario: aNumero(it.precioUnitario),
-        }))
-      : [];
+    // Los pedidos se guardan con los campos de orderModel/orderController:
+    // "cart" trae { product, quantity } por renglón (si el pedido es de la app,
+    // solo viene "productsSummary" y no hay desglose por producto).
+    const carrito = Array.isArray(d.cart) ? (d.cart as Record<string, unknown>[]) : [];
+    const items: ItemOrden[] =
+      carrito.length > 0
+        ? carrito.map((linea) => {
+            const producto = (linea.product ?? {}) as Record<string, unknown>;
+            return {
+              cantidad: aNumero(linea.quantity),
+              itemID: aTexto(producto.id),
+              nombre: aTexto(producto.name),
+              notas: "",
+              precioUnitario: aNumero(producto.price),
+            };
+          })
+        : desglosarResumen(aTexto(d.productsSummary));
 
     return {
       id: doc.id,
-      clienteNombre: aTexto(d.clienteNombre),
+      clienteNombre: aTexto(d.customerName),
       creadoEn: aFecha(d.creadoEn),
-      estado: aTexto(d.estado),
-      horaRecoleccion: aFecha(d.horaRecoleccion),
+      estado: aTexto(d.status),
+      horaRecoleccion: null,
       items,
-      mesaNumero: typeof d.mesaNumero === "number" ? d.mesaNumero : null,
-      metodoPago: aTexto(d.metodoPago),
+      mesaNumero: null,
+      metodoPago: aTexto(d.paymentMethod),
       pagado: d.pagado === true,
-      subtotal: aNumero(d.subtotal),
-      tipo: aTexto(d.tipo),
+      subtotal: aNumero(d.total),
+      tipo: aTexto(d.origin),
       total: aNumero(d.total),
     };
   });
 };
 
 export const menuCompleto = async (): Promise<PlatilloMenu[]> => {
-  const snap = await db.collection("menu").get();
+  // La colección real del menú es "menuItems" (ver menuModel.ts)
+  const snap = await db.collection("menuItems").get();
   return snap.docs.map((doc) => {
     const d = doc.data();
+    const minutos = typeof d.prepTime === "string" ? parseInt(d.prepTime, 10) : NaN;
     return {
       id: doc.id,
-      nombre: aTexto(d.nombre),
-      categoria: aTexto(d.categoria),
+      nombre: aTexto(d.name),
+      categoria: aTexto(d.category),
       // si el campo no existe se asume disponible
-      disponible: d.disponible !== false,
-      precio: aNumero(d.precio),
-      tiempoPrepMinutos:
-        typeof d.tiempoPrepMinutos === "number" ? d.tiempoPrepMinutos : null,
+      disponible: d.available !== false,
+      precio: aNumero(d.priceSingle),
+      tiempoPrepMinutos: Number.isFinite(minutos) ? minutos : null,
     };
   });
 };
