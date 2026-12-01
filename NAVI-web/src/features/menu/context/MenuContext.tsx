@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { actualizarProducto, obtenerMenu } from '../services/menuService';
-import type { MenuItem, UpdateMenuItemPayload } from '../types';
+import { actualizarProducto, crearProducto, obtenerMenu } from '../services/menuService';
+import type { CreateMenuItemPayload, MenuItem, UpdateMenuItemPayload } from '../types';
 import { MenuReactContext, type MenuActionResult } from './useMenu';
 
 export const MenuProvider = ({ children }: { children: ReactNode }) => {
@@ -64,9 +64,20 @@ export const MenuProvider = ({ children }: { children: ReactNode }) => {
 
   const unarchiveProduct = (id: string) => updateItem(id, { status: 'Activo', available: true });
 
+  // Guarda el producto nuevo en el backend y, solo si salió bien, lo agrega al menú en pantalla.
+  const addProduct = async (datos: CreateMenuItemPayload) => {
+    try {
+      const item = await crearProducto(datos);
+      setItems((prev) => [...prev, item]);
+      return { ok: true, item };
+    } catch (err) {
+      return { ok: false, reason: err instanceof Error ? err.message : 'No se pudo crear el producto' };
+    }
+  };
+
   return (
     <MenuReactContext.Provider
-      value={{ items, loading, error, reload, toggleAvailable, archiveProduct, unarchiveProduct }}
+      value={{ items, loading, error, reload, toggleAvailable, archiveProduct, unarchiveProduct, addProduct }}
     >
       {children}
     </MenuReactContext.Provider>
