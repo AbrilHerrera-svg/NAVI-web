@@ -25,11 +25,6 @@ const esVenta = (o: Orden) => {
   return o.pagado && estado !== "cancelado" && estado !== "cancelada";
 };
 
-const noCancelado = (o: Orden) => {
-  const estado = o.estado.trim().toLowerCase();
-  return estado !== "cancelado" && estado !== "cancelada";
-};
-
 // Rango de fechas según el periodo que pidió el front
 const rangoDe = (periodo: PeriodoVentas, ahora: Date) => {
   const inicioHoy = inicioDelDia(ahora);
@@ -143,9 +138,9 @@ export const obtenerVentas = async (req: Request, res: Response) => {
       .filter((m) => m !== "Otro" || (porMetodo.get(m) ?? 0) > 0)
       .map((m) => ({ label: m, amount: dinero(porMetodo.get(m) ?? 0) }));
 
-    // Más vendidos (sin pedidos cancelados)
+    // Más vendidos (solo ventas pagadas, igual que métricas y gráfica)
     const conteo = new Map<string, { name: string; count: number }>();
-    for (const o of ordenes.filter(noCancelado)) {
+    for (const o of ventas) {
       for (const item of o.items) {
         const clave = item.itemID || item.nombre;
         const previo = conteo.get(clave);
