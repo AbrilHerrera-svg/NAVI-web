@@ -81,7 +81,9 @@ export const OrdersProvider = ({ children }: { children: ReactNode }) => {
         productsSummary,
         total: input.total,
         paymentMethod: input.alreadyCharged ? input.paymentMethod : undefined,
-        cart: input.cart,
+        // Los modificadores viajan en item.modifiers; el grupo de modificadores del producto
+        // no lo acepta el backend (esquema estricto), así que no se manda.
+        cart: input.cart.map((item) => ({ ...item, product: { ...item.product, modifiers: undefined } })),
       });
     } catch (err) {
       return { ok: false, reason: messageOf(err, 'No se pudo guardar el pedido') };
