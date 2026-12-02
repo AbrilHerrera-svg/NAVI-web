@@ -10,7 +10,13 @@ import {
 import { buscarUsuarioPorUid } from "../models/userModel";
 import { enviarNotificacion, mensajePorEstadoPedido } from "../services/notificaciones";
 import { categoriaPedidoDe, type CategoriaMenu } from "../lib/categorias";
-import { ErrorCarrito, calcularTotalCarrito, totalCoincide } from "../services/precios";
+import { ErrorCarrito, calcularMinutosPrepCarrito, calcularTotalCarrito, totalCoincide } from "../services/precios";
+
+// Hora de entrega = ahora + minutos de preparación, en formato HH:mm (el que usa el panel).
+const horaDeEntrega = (minutos: number) => {
+  const fecha = new Date(Date.now() + minutos * 60_000);
+  return `${String(fecha.getHours()).padStart(2, "0")}:${String(fecha.getMinutes()).padStart(2, "0")}`;
+};
 
 // Fija product.category según la categoría real del menú, para que el cliente
 // (que antes mandaba Bebidas para todo lo que no era cocina o postre) no pueda
@@ -75,6 +81,12 @@ export const postPedido = async (req: Request, res: Response) => {
       return;
     }
     req.body.total = totalReal;
+
+    // Pedidos de la app: la hora de entrega la calcula el servidor a partir del menú.
+    // Los de mostrador los fija el staff a mano, así que no se tocan.
+    if (req.body.origin === "App") {
+      req.body.dueTime = horaDeEntrega(await calcularMinutosPrepCarrito(req.body.cart));
+    }
 
     const pedido = await crearPedido(req.body, customerUid);
     res.status(201).json(pedido);

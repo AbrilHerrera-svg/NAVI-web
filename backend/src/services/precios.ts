@@ -17,6 +17,7 @@ type ProductoMenu = {
   priceMed?: number;
   priceGde?: number;
   priceSingle?: number;
+  prepTime?: string;
 };
 
 type ExtraCatalogo = { price?: number; available?: boolean };
@@ -136,6 +137,22 @@ export const calcularTotalCarrito = async (cart: ItemCarrito[]): Promise<number>
   }
 
   return centavos / 100;
+};
+
+// Minutos de preparación del carrito: el máximo prepTime ("10 min") de los productos
+// pedidos, leído de menuItems. Los productos se preparan en paralelo, así que manda el más lento.
+export const calcularMinutosPrepCarrito = async (cart: ItemCarrito[]): Promise<number> => {
+  const idsProductos = [...new Set(cart.map((item) => item.product.id))];
+  if (idsProductos.length === 0) return 0;
+
+  const snaps = await db.getAll(...referencias(idsProductos, "menuItems"));
+  let maximo = 0;
+  for (const snap of snaps) {
+    const prepTime = (snap.data() as ProductoMenu | undefined)?.prepTime;
+    const minutos = typeof prepTime === "string" ? parseInt(prepTime, 10) : NaN;
+    if (Number.isFinite(minutos) && minutos > maximo) maximo = minutos;
+  }
+  return maximo;
 };
 
 export const totalCoincide = (calculado: number, enviado: unknown) =>
