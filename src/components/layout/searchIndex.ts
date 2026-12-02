@@ -35,7 +35,7 @@ const entries: SearchEntry[] = [
 ];
 
 // Quita acentos y mayúsculas para que "menu" encuentre "Menú".
-export const normalizeText = (text: string) =>
+const normalizeText = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")

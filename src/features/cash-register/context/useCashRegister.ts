@@ -6,7 +6,7 @@ export interface OpenDayResult {
   reason?: string;
 }
 
-export interface CashRegisterContextValue {
+interface CashRegisterContextValue {
   opening: CashOpeningInfo;
   // Sesión de hoy (ventas por método, gastos, reembolsos); null si la caja no se ha abierto
   session: CashSession | null;

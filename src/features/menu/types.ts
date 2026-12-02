@@ -22,7 +22,7 @@ export const WEEK_DAYS = [
 ] as const;
 
 // Una opción dentro de un grupo de modificadores (ej. "Leche de almendra" +$12).
-export interface ModifierOption {
+interface ModifierOption {
   id: string;
   name: string;
   price: number;

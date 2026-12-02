@@ -16,7 +16,7 @@ export type CategoriaMenu = (typeof CATEGORIAS_MENU)[number];
 // Categoría de la pantalla de pedidos (la que usa la app para filtros, extras
 // editables y tiempo estimado). La decide el servidor a partir de la categoría
 // real del menú; el cliente no la puede fijar.
-export type CategoriaPedido = "Bebidas" | "Cocina" | "Postres";
+type CategoriaPedido = "Bebidas" | "Cocina" | "Postres";
 
 const CATEGORIA_PEDIDO: Record<CategoriaMenu, CategoriaPedido> = {
   "Café Caliente": "Bebidas",

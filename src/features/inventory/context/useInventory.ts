@@ -25,7 +25,7 @@ export interface DeleteResult {
   reason?: string;
 }
 
-export interface InventoryContextValue {
+interface InventoryContextValue {
   ingredients: InventoryIngredient[];
   movements: InventoryMovement[];
   adjustStock: (input: StockAdjustmentInput) => void;

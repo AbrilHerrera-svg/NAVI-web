@@ -20,7 +20,7 @@ export interface AdvanceStatusResult {
   reason?: string;
 }
 
-export interface OrdersContextValue {
+interface OrdersContextValue {
   orders: OrderItemRecord[];
   exceptions: OrderExceptionItem[];
   loading: boolean;

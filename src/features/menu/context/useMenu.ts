@@ -8,7 +8,7 @@ export interface MenuActionResult {
   reason?: string;
 }
 
-export interface MenuContextValue {
+interface MenuContextValue {
   items: MenuItem[];
   loading: boolean;
   error: string;

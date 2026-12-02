@@ -6,7 +6,7 @@ export interface ExtrasActionResult {
   reason?: string;
 }
 
-export interface ExtrasContextValue {
+interface ExtrasContextValue {
   items: ExtraItem[];
   loading: boolean;
   error: string;

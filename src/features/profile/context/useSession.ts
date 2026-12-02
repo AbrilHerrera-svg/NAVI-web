@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { ProfileInfo } from '../types';
 
-export interface SessionContextValue {
+interface SessionContextValue {
   profile: ProfileInfo;
   updateProfile: (profile: ProfileInfo) => void;
 }

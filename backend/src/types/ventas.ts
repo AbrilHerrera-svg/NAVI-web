@@ -3,7 +3,7 @@
 
 export type PeriodoVentas = "hoy" | "ayer" | "semana" | "mes";
 
-export interface MetricaVentaDTO {
+interface MetricaVentaDTO {
   label: string;
   value: string;
 }
@@ -15,12 +15,12 @@ export interface BarraVentaDTO {
   peak: boolean;
 }
 
-export interface MetodoPagoVentaDTO {
+interface MetodoPagoVentaDTO {
   label: string;
   amount: string;
 }
 
-export interface ProductoVendidoVentaDTO {
+interface ProductoVendidoVentaDTO {
   name: string;
   count: number;
 }

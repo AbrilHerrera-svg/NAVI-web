@@ -1,11 +1,5 @@
 import type { ModifierGroup } from '../menu/types';
 
-export interface ExtraOption {
-  id: string;
-  name: string;
-  price: number;
-}
-
 export interface ProductItem {
   id: string;
   name: string;
@@ -43,7 +37,7 @@ export interface CartItem {
 }
 
 export type OrderStatus = 'Nuevo' | 'En preparación' | 'Listo' | 'Recogido' | 'Cancelado';
-export type OrderOrigin = 'App' | 'Mostrador';
+type OrderOrigin = 'App' | 'Mostrador';
 export type OrderPaymentMethod = 'Efectivo' | 'Terminal de tarjeta' | 'Transferencia';
 
 export interface OrderItemRecord {

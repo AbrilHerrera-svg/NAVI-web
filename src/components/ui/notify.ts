@@ -16,7 +16,7 @@ export interface Toast {
   duration: number;
 }
 
-export interface ConfirmOptions {
+interface ConfirmOptions {
   title: string;
   message?: string;
   confirmLabel?: string;
@@ -25,7 +25,7 @@ export interface ConfirmOptions {
   variant?: "primary" | "danger";
 }
 
-export interface ConfirmState extends ConfirmOptions {
+interface ConfirmState extends ConfirmOptions {
   resolve: (accepted: boolean) => void;
 }
 

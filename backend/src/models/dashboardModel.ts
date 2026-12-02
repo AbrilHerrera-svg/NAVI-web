@@ -3,7 +3,7 @@ import { db } from "../config/firebase";
 
 // ---------- tipos de lo que hay en Firestore (ver "Esquema de Base de Datos") ----------
 
-export interface ItemOrden {
+interface ItemOrden {
   cantidad: number;
   itemID: string;
   nombre: string;
@@ -26,30 +26,13 @@ export interface Orden {
   total: number;
 }
 
-export interface PlatilloMenu {
+interface PlatilloMenu {
   id: string;
   nombre: string;
   categoria: string;
   disponible: boolean;
   precio: number;
   tiempoPrepMinutos: number | null;
-}
-
-export interface Insumo {
-  id: string;
-  insumo: string;
-  stockActual: number;
-  stockMinimo: number;
-  unidad: string;
-  costoUnitario: number;
-}
-
-export interface CorteCaja {
-  id: string;
-  fechaApertura: Date | null;
-  fechaCierre: Date | null;
-  diferencia: number;
-  fondoInicial: number;
 }
 
 // ---------- helpers de lectura segura ----------

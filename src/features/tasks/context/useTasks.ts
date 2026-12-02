@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { Task, TaskInput } from '../types';
 
-export interface TasksContextValue {
+interface TasksContextValue {
   tasks: Task[];
   createTask: (input: TaskInput) => void;
   updateTask: (id: string, input: TaskInput) => void;

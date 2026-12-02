@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { TeamUser, UserActionResult, UserInput } from '../types';
 
-export interface UsersContextValue {
+interface UsersContextValue {
   users: TeamUser[];
   // Crear y editar validan correo duplicado y que siempre quede un dueño activo;
   // regresan el motivo en vez de fallar en silencio.
