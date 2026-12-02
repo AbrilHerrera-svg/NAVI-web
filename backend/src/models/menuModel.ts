@@ -7,10 +7,6 @@ export const listarMenu = async () => {
   return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 };
 
-export const buscarProducto = async (id: string) => {
-  const snap = await menuItems.doc(id).get();
-  return snap.exists ? { id: snap.id, ...snap.data() } : null;
-};
 
 export const crearProducto = async (datos: object) => {
   const ref = await menuItems.add(datos);

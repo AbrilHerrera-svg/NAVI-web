@@ -14,11 +14,6 @@ export const horaLocal = (fecha: Date): number => fecha.getHours();
 export const diaSemanaLocal = (fecha: Date): number => fecha.getDay();
 
 // Lunes 00:00 (hora local del servidor) de la semana que contiene a "fecha"
-export const inicioDeSemana = (fecha: Date = new Date()): Date => {
-  const dia = diaSemanaLocal(fecha); // 0 = domingo
-  const diasDesdeLunes = (dia + 6) % 7;
-  return sumarDias(inicioDelDia(fecha), -diasDesdeLunes);
-};
 
 // Día del mes (1-31) local del servidor
 export const diaDelMesLocal = (fecha: Date): number => fecha.getDate();

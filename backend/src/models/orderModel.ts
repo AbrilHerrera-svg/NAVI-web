@@ -41,6 +41,3 @@ export const actualizarPedido = async (id: string, datos: object) => {
   await orders.doc(id).update(datos);
 };
 
-export const eliminarPedido = async (id: string) => {
-  await orders.doc(id).delete();
-};

@@ -23,7 +23,7 @@ export interface UserActionResult {
 
 // Horario de cada turno, en horas de 24 h. Una sola fuente para la tabla, el formulario
 // y la tarjeta de "Turno de hoy".
-export const SHIFT_HOURS: Record<UserShift, { start: number; end: number }> = {
+const SHIFT_HOURS: Record<UserShift, { start: number; end: number }> = {
   Matutino: { start: 7, end: 15 },
   Vespertino: { start: 15, end: 23 },
 };

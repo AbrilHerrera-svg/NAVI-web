@@ -145,37 +145,4 @@ export const menuCompleto = async (): Promise<PlatilloMenu[]> => {
   });
 };
 
-export const inventarioCompleto = async (): Promise<Insumo[]> => {
-  const snap = await db.collection("inventory").get();
-  return snap.docs.map((doc) => {
-    const d = doc.data();
-    return {
-      id: doc.id,
-      insumo: aTexto(d.insumo),
-      stockActual: aNumero(d.stockActual),
-      stockMinimo: aNumero(d.stockMinimo),
-      unidad: aTexto(d.unidad),
-      costoUnitario: aNumero(d.costoUnitario),
-    };
-  });
-};
 
-// El corte de caja más reciente (por fecha de apertura)
-export const ultimoCorteDeCaja = async (): Promise<CorteCaja | null> => {
-  const snap = await db
-    .collection("cash_cuts")
-    .orderBy("fechaApertura", "desc")
-    .limit(1)
-    .get();
-
-  const doc = snap.docs[0];
-  if (!doc) return null;
-  const d = doc.data();
-  return {
-    id: doc.id,
-    fechaApertura: aFecha(d.fechaApertura),
-    fechaCierre: aFecha(d.fechaCierre),
-    diferencia: aNumero(d.diferencia),
-    fondoInicial: aNumero(d.fondoInicial),
-  };
-};
