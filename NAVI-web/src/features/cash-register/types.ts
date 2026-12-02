@@ -1,5 +1,6 @@
 export interface CashOpeningInfo {
-  status: 'Abierto' | 'Cerrado';
+  // "Sin abrir" cuando el día todavía no tiene sesión de caja.
+  status: 'Abierto' | 'Cerrado' | 'Sin abrir';
   initialFund: number;
   openedAtLabel: string; // ej. "Fondo inicial de efectivo · 8:00 a. m."
   openedBy: string;
