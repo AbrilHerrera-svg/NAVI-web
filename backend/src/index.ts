@@ -12,6 +12,7 @@ import taskRoutes from "./routes/taskRoutes";
 import cashRegisterRoutes from "./routes/cashRegisterRoutes";
 import settingsRoutes from "./routes/settingsRoutes";
 import extraRoutes from "./routes/extraRoutes";
+import modifierRoutes from "./routes/modifierRoutes";
 import ventasRoutes from "./routes/ventasRoutes";
 import { verificarToken } from "./middleware/auth";
 
@@ -59,6 +60,7 @@ app.use("/api/tasks", verificarToken, taskRoutes);
 app.use("/api/cash-register", verificarToken, cashRegisterRoutes);
 app.use("/api/settings", verificarToken, settingsRoutes);
 app.use("/api/extras", verificarToken, extraRoutes);
+app.use("/api/modifiers", verificarToken, modifierRoutes);
 app.use("/api/ventas", ventasRoutes); // ya trae su propio verificarToken
 
 app.listen(PORT, () => {

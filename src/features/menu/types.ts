@@ -1,10 +1,13 @@
 export type MenuTab = 'lista' | 'tarjetas' | 'extras';
 
+// Categorías reales de menuItems (ver backend/src/lib/categorias.ts).
 export const MENU_CATEGORIES = [
+  'Café Caliente',
+  'Bebidas Frías',
   'Té con leche',
-  'Té de frutas',
-  'Smoothies',
-  'Cocina',
+  'Té e Infusiones',
+  'Panadería',
+  'Desayunos',
   'Postres',
 ] as const;
 

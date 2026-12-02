@@ -9,6 +9,17 @@ import {
 } from "../models/orderModel";
 import { buscarUsuarioPorUid } from "../models/userModel";
 import { enviarNotificacion, mensajePorEstadoPedido } from "../services/notificaciones";
+import { categoriaPedidoDe, type CategoriaMenu } from "../lib/categorias";
+import { ErrorCarrito, calcularTotalCarrito, totalCoincide } from "../services/precios";
+
+// Fija product.category según la categoría real del menú, para que el cliente
+// (que antes mandaba Bebidas para todo lo que no era cocina o postre) no pueda
+// clasificar mal un producto.
+const normalizarCarrito = <T extends { product: { categoryLabel: CategoriaMenu } }>(cart: T[]) =>
+  cart.map((item) => ({
+    ...item,
+    product: { ...item.product, category: categoriaPedidoDe(item.product.categoryLabel) },
+  }));
 
 export const getPedidos = async (_req: Request, res: Response) => {
   try {
@@ -48,10 +59,30 @@ export const postPedido = async (req: Request, res: Response) => {
   try {
     // Solo los pedidos creados desde la app quedan ligados al uid del
     // cliente; los de mostrador los registra el staff y no tienen dueño.
+    // Sin carrito no hay forma de comprobar el total: el pedido se rechaza.
+    if (!req.body.cart) {
+      res.status(400).json({ mensaje: "El pedido debe incluir el carrito" });
+      return;
+    }
+
     const customerUid = req.body.origin === "App" ? req.uid : undefined;
+    req.body.cart = normalizarCarrito(req.body.cart);
+
+    // El total se recalcula con los precios de la base; el que manda el cliente solo se compara.
+    const totalReal = await calcularTotalCarrito(req.body.cart);
+    if (!totalCoincide(totalReal, req.body.total)) {
+      res.status(400).json({ mensaje: "El total no coincide con los precios actuales", totalReal });
+      return;
+    }
+    req.body.total = totalReal;
+
     const pedido = await crearPedido(req.body, customerUid);
     res.status(201).json(pedido);
   } catch (error) {
+    if (error instanceof ErrorCarrito) {
+      res.status(400).json({ mensaje: error.message });
+      return;
+    }
     console.log(error);
     res.status(500).json({ mensaje: "Error en el servidor" });
   }
@@ -68,6 +99,11 @@ export const putPedido = async (req: Request, res: Response) => {
 
     // Cobrar = el panel manda paymentMethod; a partir de ahí el pedido cuenta
     // como venta. Se marca en el servidor para que el cliente no pueda fijarlo.
+    // Si cambia el carrito, el total se recalcula desde la base (no se acepta el del cliente).
+    if (req.body.cart) {
+      req.body.cart = normalizarCarrito(req.body.cart);
+      req.body.total = await calcularTotalCarrito(req.body.cart);
+    }
     const cambios = req.body.paymentMethod ? { ...req.body, pagado: true } : req.body;
     await actualizarPedido(req.params.id, cambios);
 
@@ -85,6 +121,10 @@ export const putPedido = async (req: Request, res: Response) => {
 
     res.json({ ok: true });
   } catch (error) {
+    if (error instanceof ErrorCarrito) {
+      res.status(400).json({ mensaje: error.message });
+      return;
+    }
     console.log(error);
     res.status(500).json({ mensaje: "Error en el servidor" });
   }
