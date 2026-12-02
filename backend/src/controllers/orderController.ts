@@ -4,7 +4,6 @@ import {
   buscarPedido,
   crearPedido,
   actualizarPedido,
-  eliminarPedido,
   listarPedidosPorCliente,
 } from "../models/orderModel";
 import { buscarUsuarioPorUid } from "../models/userModel";
@@ -166,7 +165,7 @@ export const deletePedido = async (req: Request, res: Response) => {
       return;
     }
 
-    await eliminarPedido(req.params.id);
+    await actualizarPedido(req.params.id, { status: "Cancelado" });
     res.json({ ok: true });
   } catch (error) {
     console.log(error);
