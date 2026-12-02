@@ -105,8 +105,25 @@ export const postPedido = async (req: Request, res: Response) => {
 export const putPedido = async (req: Request, res: Response) => {
   try {
     const pedidoAntes = req.body.status
-      ? ((await buscarPedido(req.params.id)) as { customerUid?: string; orderNumber?: string } | null)
+      ? ((await buscarPedido(req.params.id)) as {
+          customerUid?: string;
+          orderNumber?: string;
+          origin?: string;
+          pagado?: boolean;
+        } | null)
       : null;
+
+    // Los pedidos de la app se cobran ya listos: no pueden entregarse sin cobro.
+    const cobraEnEstaActualizacion = Boolean(req.body.paymentMethod);
+    if (
+      req.body.status === "Recogido" &&
+      pedidoAntes?.origin === "App" &&
+      !pedidoAntes.pagado &&
+      !cobraEnEstaActualizacion
+    ) {
+      res.status(400).json({ mensaje: "Cobra el pedido antes de entregarlo" });
+      return;
+    }
 
     // Cobrar = el panel manda paymentMethod; a partir de ahí el pedido cuenta
     // como venta. Se marca en el servidor para que el cliente no pueda fijarlo.

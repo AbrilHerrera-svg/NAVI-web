@@ -11,6 +11,7 @@ interface Props {
   onOpenCancelModal: (orderId: string) => void;
   onAdvanceStatus: (orderId: string) => void;
   onToggleItemPrepared: (orderId: string, itemIndex: number) => void;
+  onChangePaymentMethod: (orderId: string) => void;
 }
 
 const columns: { status: OrderItemRecord['status']; label: string; badgeColor: BadgeColor }[] = [
@@ -21,7 +22,13 @@ const columns: { status: OrderItemRecord['status']; label: string; badgeColor: B
   { status: 'Cancelado', label: 'Cancelado', badgeColor: 'danger' },
 ];
 
-export const OrdersKanbanView = ({ orders, onOpenCancelModal, onAdvanceStatus, onToggleItemPrepared }: Props) => {
+export const OrdersKanbanView = ({
+  orders,
+  onOpenCancelModal,
+  onAdvanceStatus,
+  onToggleItemPrepared,
+  onChangePaymentMethod,
+}: Props) => {
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 overflow-x-auto pb-4">
       {columns.map((col) => {
@@ -40,7 +47,7 @@ export const OrdersKanbanView = ({ orders, onOpenCancelModal, onAdvanceStatus, o
             {/* Tarjetas */}
             <div className="space-y-3">
               {colOrders.map((order) => {
-                const action = getPrimaryAction(order.status);
+                const action = getPrimaryAction(order.status, order.origin, order.paymentMethod);
                 // "Marcar listo" exige que todo el carrito esté preparado primero.
                 const needsPrepChecklist = order.status === 'En preparación' && !!order.cart?.length;
                 const allPrepared = order.cart?.every((item) => item.prepared) ?? true;
@@ -121,6 +128,19 @@ export const OrdersKanbanView = ({ orders, onOpenCancelModal, onAdvanceStatus, o
                       </Button>
                     )}
                   </div>
+
+                  {/* Pedido de la app ya cobrado: el cliente puede cambiar el método al recogerlo */}
+                  {order.origin === 'App' && order.status === 'Listo' && order.paymentMethod && (
+                    <div className="flex items-center justify-between text-[11px] text-slate-500">
+                      <span>Pago: {order.paymentMethod}</span>
+                      <button
+                        onClick={() => onChangePaymentMethod(order.id)}
+                        className="font-semibold text-[#5960A1] hover:underline cursor-pointer"
+                      >
+                        Cambiar pago
+                      </button>
+                    </div>
+                  )}
 
                   {/* Acciones secundarias: solo si el pedido sigue en curso */}
                   {order.status !== 'Cancelado' && order.status !== 'Recogido' && (

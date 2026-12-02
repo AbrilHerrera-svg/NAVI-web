@@ -16,8 +16,18 @@ interface Props {
 }
 
 export default function OrdersPage({ onNavigateToNewOrder }: Props) {
-  const { orders, exceptions, loading, error, reload, advanceStatus, toggleItemPrepared, cancelOrder, resolveException } =
-    useOrders();
+  const {
+    orders,
+    exceptions,
+    loading,
+    error,
+    reload,
+    advanceStatus,
+    changePaymentMethod,
+    toggleItemPrepared,
+    cancelOrder,
+    resolveException,
+  } = useOrders();
   const [viewMode, setViewMode] = useState<'tarjetas' | 'lista' | 'excepciones'>('tarjetas');
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -25,6 +35,10 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [chargeOrderId, setChargeOrderId] = useState<string | null>(null);
+  // 'cobrar' cobra (método y, en efectivo, monto); 'cambiar' solo cambia el método de un pedido cobrado.
+  const [chargeMode, setChargeMode] = useState<'cobrar' | 'cambiar'>('cobrar');
+  // Cambia cada vez que se abre el modal, para que empiece limpio (método y monto).
+  const [chargeKey, setChargeKey] = useState(0);
 
   // Cada vez que se entra a Pedidos se vuelven a pedir, para ver los que llegaron desde la app.
   useEffect(() => {
@@ -61,25 +75,47 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
     if (!result.ok && result.reason) notify.error(result.reason);
   };
 
-  // "Cobrar" exige método de pago: en mostrador al pasar Nuevo → En preparación; en pedidos
-  // de la app, al recogerlos (Listo → Recogido), porque antes no se les pide cobro.
+  // Cuándo se pide cobro:
+  // - mostrador: al pasar Nuevo → En preparación.
+  // - pedidos de la app: ya en Listo y sin cobrar (no antes; en preparación no se cobra).
   // Las demás transiciones se intentan directo y, si el contexto las rechaza, se explica por qué.
+  const abrirCobro = (orderId: string) => {
+    setChargeMode('cobrar');
+    setChargeKey((k) => k + 1);
+    setChargeOrderId(orderId);
+  };
+
   const handleAdvanceStatus = async (orderId: string) => {
     const order = orders.find((o) => o.id === orderId);
     if (!order) return;
     const necesitaCobro =
-      order.status === 'Nuevo' ? order.origin !== 'App' : order.status === 'Listo' && order.origin === 'App' && !order.paymentMethod;
+      order.status === 'Nuevo'
+        ? order.origin !== 'App'
+        : order.origin === 'App' && order.status === 'Listo' && !order.paymentMethod;
     if (necesitaCobro) {
-      setChargeOrderId(orderId);
+      abrirCobro(orderId);
       return;
     }
     const result = await advanceStatus(orderId);
     if (!result.ok && result.reason) notify.error(result.reason);
   };
 
+  // Cambiar el método de un pedido de la app ya cobrado (ej. el cliente paga distinto al recoger).
+  const handleChangePaymentMethod = (orderId: string) => {
+    setChargeMode('cambiar');
+    setChargeKey((k) => k + 1);
+    setChargeOrderId(orderId);
+  };
+
   const handleConfirmCharge = async (method: OrderPaymentMethod) => {
     if (!chargeOrderId) return;
-    const result = await advanceStatus(chargeOrderId, method);
+    // Pedidos ya en Listo (cobro de la app o cambio de método): solo se registra el pago.
+    // Mostrador al pasar Nuevo → En preparación: el cobro va junto con el cambio de estado.
+    const enListo = orders.find((o) => o.id === chargeOrderId)?.status === 'Listo';
+    const result =
+      chargeMode === 'cambiar' || enListo
+        ? await changePaymentMethod(chargeOrderId, method)
+        : await advanceStatus(chargeOrderId, method);
     if (!result.ok && result.reason) {
       notify.error(result.reason);
       return;
@@ -121,6 +157,7 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
           onOpenCancelModal={handleOpenCancel}
           onAdvanceStatus={handleAdvanceStatus}
           onToggleItemPrepared={handleTogglePrepared}
+          onChangePaymentMethod={handleChangePaymentMethod}
         />
       )}
 
@@ -129,6 +166,7 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
           orders={filteredOrders}
           onAdvanceStatus={handleAdvanceStatus}
           onOpenCancelModal={handleOpenCancel}
+          onChangePaymentMethod={handleChangePaymentMethod}
         />
       )}
 
@@ -143,9 +181,12 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
       />
 
       <OrderChargeModal
+        key={chargeKey}
         isOpen={!!chargeOrder}
         orderNumber={chargeOrder?.orderNumber}
         total={chargeOrder?.total ?? 0}
+        mode={chargeMode}
+        currentMethod={chargeOrder?.paymentMethod}
         onClose={() => setChargeOrderId(null)}
         onConfirm={handleConfirmCharge}
       />

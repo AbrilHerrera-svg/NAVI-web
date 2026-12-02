@@ -36,8 +36,8 @@ const sum = (items: { amount: number }[] = []) => items.reduce((total, item) => 
 
 const percent = (value: number, total: number) => (total > 0 ? Math.round((value / total) * 100) : 0);
 
-// Un pedido cuenta como venta cuando ya se cobró: no está "Nuevo" (por cobrar) ni "Cancelado".
-const isSold = (order: OrderItemRecord) => order.status !== "Nuevo" && order.status !== "Cancelado";
+// Un pedido cuenta como venta cuando ya se cobró (tiene método de pago) y no está "Cancelado".
+const isSold = (order: OrderItemRecord) => Boolean(order.paymentMethod) && order.status !== "Cancelado";
 
 // "1:40 p. m." → 13 · "14:10" → 14 · sin hora válida → null
 const parseHour = (text: string) => {

@@ -6,6 +6,11 @@ interface Props {
   isOpen: boolean;
   orderNumber?: string;
   total: number;
+  // "cobrar": pide método y, en efectivo, monto recibido. "cambiar": solo cambia el método
+  // de un pedido ya cobrado (ej. el cliente paga distinto al recoger).
+  mode?: 'cobrar' | 'cambiar';
+  // Método actual del pedido, para preseleccionarlo en modo "cambiar".
+  currentMethod?: OrderPaymentMethod;
   onClose: () => void;
   onConfirm: (method: OrderPaymentMethod) => void;
 }
@@ -14,15 +19,24 @@ const methods: OrderPaymentMethod[] = ['Efectivo', 'Terminal de tarjeta', 'Trans
 
 // Pide el método de pago (obligatorio para cobrar) y, en efectivo, exige un monto
 // recibido igual o mayor al total antes de dejar confirmar; muestra el cambio.
-export const OrderChargeModal = ({ isOpen, orderNumber, total, onClose, onConfirm }: Props) => {
-  const [method, setMethod] = useState<OrderPaymentMethod>('Efectivo');
+export const OrderChargeModal = ({
+  isOpen,
+  orderNumber,
+  total,
+  mode = 'cobrar',
+  currentMethod,
+  onClose,
+  onConfirm,
+}: Props) => {
+  const [method, setMethod] = useState<OrderPaymentMethod>(currentMethod ?? 'Efectivo');
   const [receivedAmount, setReceivedAmount] = useState(total.toFixed(2));
 
   if (!isOpen) return null;
 
+  const cambiando = mode === 'cambiar';
   const receivedNum = parseFloat(receivedAmount) || 0;
   const change = Math.max(0, receivedNum - total);
-  const insufficientCash = method === 'Efectivo' && receivedNum < total;
+  const insufficientCash = !cambiando && method === 'Efectivo' && receivedNum < total;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
@@ -31,8 +45,10 @@ export const OrderChargeModal = ({ isOpen, orderNumber, total, onClose, onConfir
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-center">
-          <h3 className="text-base font-bold text-slate-800">Cobrar {orderNumber}</h3>
-          <p className="text-xs text-slate-500 mt-1">Total a cobrar: ${total.toFixed(2)}</p>
+          <h3 className="text-base font-bold text-slate-800">
+            {cambiando ? `Método de pago · ${orderNumber}` : `Cobrar ${orderNumber}`}
+          </h3>
+          {!cambiando && <p className="text-xs text-slate-500 mt-1">Total a cobrar: ${total.toFixed(2)}</p>}
         </div>
 
         <div>
@@ -53,7 +69,7 @@ export const OrderChargeModal = ({ isOpen, orderNumber, total, onClose, onConfir
           </div>
         </div>
 
-        {method === 'Efectivo' && (
+        {!cambiando && method === 'Efectivo' && (
           <div className="space-y-2">
             <label className="block text-xs font-bold text-slate-700">Monto recibido</label>
             <input
@@ -85,7 +101,7 @@ export const OrderChargeModal = ({ isOpen, orderNumber, total, onClose, onConfir
             disabled={insufficientCash}
             className="flex-1 py-2 px-3 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            Confirmar cobro
+            {cambiando ? 'Guardar método' : 'Confirmar cobro'}
           </Button>
         </div>
       </div>

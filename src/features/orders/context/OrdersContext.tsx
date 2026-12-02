@@ -172,6 +172,11 @@ export const OrdersProvider = ({ children }: { children: ReactNode }) => {
         return { ok: false, reason: 'Marca todos los productos del pedido como preparados antes de pasarlo a Listo.' };
       }
 
+      // Pedidos de la app: se cobran ya listos (ver changePaymentMethod) y solo se entregan cobrados.
+      if (order.origin === 'App' && next === 'Recogido' && !order.paymentMethod) {
+        return { ok: false, reason: 'Cobra el pedido antes de entregarlo.' };
+      }
+
       await actualizarPedido(id, { status: next, ...(paymentMethod ? { paymentMethod } : {}) });
       patchOrder(id, { status: next, paymentMethod: paymentMethod ?? order.paymentMethod });
       if (order.status === 'Nuevo') markCharged(id);
@@ -180,6 +185,24 @@ export const OrdersProvider = ({ children }: { children: ReactNode }) => {
       // No se guardó el cobro: se regresa el inventario que ya se había descontado.
       if (soldLines) registerCancellation(`Reversa por error al cobrar ${order.orderNumber}`, soldLines);
       return { ok: false, reason: messageOf(err, 'No se pudo actualizar el pedido') };
+    } finally {
+      busy.current.delete(id);
+    }
+  };
+
+  // Registra o cambia el método de pago; no toca el estado ni el inventario. Con el pedido
+  // ya en Listo, esto es el cobro (el servidor lo marca como pagado y cuenta en Ventas).
+  const changePaymentMethod = async (id: string, paymentMethod: OrderPaymentMethod): Promise<AdvanceStatusResult> => {
+    if (!orders.some((o) => o.id === id)) return { ok: false, reason: 'El pedido ya no existe.' };
+    if (busy.current.has(id)) return { ok: false, reason: 'Espera un momento, el pedido se está actualizando.' };
+
+    busy.current.add(id);
+    try {
+      await actualizarPedido(id, { paymentMethod });
+      patchOrder(id, { paymentMethod });
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, reason: messageOf(err, 'No se pudo cambiar el método de pago') };
     } finally {
       busy.current.delete(id);
     }
@@ -249,6 +272,7 @@ export const OrdersProvider = ({ children }: { children: ReactNode }) => {
         reload,
         addOrder,
         advanceStatus,
+        changePaymentMethod,
         toggleItemPrepared,
         cancelOrder,
         resolveException,

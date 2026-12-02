@@ -31,11 +31,14 @@ export interface OrdersContextValue {
   // Si ok es true y trae reason, es un aviso (el pedido sí se guardó).
   addOrder: (input: NewOrderInput) => Promise<AdvanceStatusResult>;
   // Avanza el pedido a su siguiente estado.
-  // - Nuevo → En preparación ("Cobrar"): requiere paymentMethod, descuenta inventario
-  //   real y no avanza si no alcanza.
+  // - Nuevo → En preparación ("Cobrar"): requiere paymentMethod en mostrador, descuenta
+  //   inventario real y no avanza si no alcanza.
   // - En preparación → Listo: requiere que todos los renglones del carrito estén
-  //   marcados como preparados.
+  //   marcados como preparados. Pedidos de la app: requiere paymentMethod (se cobra aquí).
+  // - Listo → Recogido: pedidos de la app deben estar cobrados.
   advanceStatus: (id: string, paymentMethod?: OrderPaymentMethod) => Promise<AdvanceStatusResult>;
+  // Cambia el método de pago de un pedido ya cobrado (ej. el cliente paga distinto al recoger).
+  changePaymentMethod: (id: string, paymentMethod: OrderPaymentMethod) => Promise<AdvanceStatusResult>;
   // Marca/desmarca un renglón del carrito como preparado.
   toggleItemPrepared: (orderId: string, itemIndex: number) => Promise<AdvanceStatusResult>;
   // Cancela el pedido; restituye inventario solo si esta sesión ya lo había cobrado.

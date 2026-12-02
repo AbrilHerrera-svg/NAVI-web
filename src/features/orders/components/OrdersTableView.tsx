@@ -9,9 +9,10 @@ interface Props {
   orders: OrderItemRecord[];
   onAdvanceStatus: (orderId: string) => void;
   onOpenCancelModal: (orderId: string) => void;
+  onChangePaymentMethod: (orderId: string) => void;
 }
 
-export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal }: Props) => {
+export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal, onChangePaymentMethod }: Props) => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   return (
@@ -32,7 +33,7 @@ export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal }: 
           </thead>
           <tbody className="divide-y divide-slate-100 font-medium">
             {orders.map((item) => {
-              const action = getPrimaryAction(item.status);
+              const action = getPrimaryAction(item.status, item.origin, item.paymentMethod);
               return (
               <tr key={item.id} className="hover:bg-slate-50/70 transition">
                 <td className="py-3.5 px-4 font-bold text-slate-900">
@@ -111,6 +112,17 @@ export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal }: 
                     <div className="absolute right-4 mt-2 w-36 bg-white rounded-lg shadow-xl border border-slate-100 py-1.5 z-20 text-left text-xs font-medium">
                       {item.status !== 'Cancelado' && item.status !== 'Recogido' ? (
                         <>
+                          {item.origin === 'App' && item.status === 'Listo' && item.paymentMethod && (
+                            <button
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                onChangePaymentMethod(item.id);
+                              }}
+                              className="w-full px-3 py-1.5 hover:bg-slate-50 text-slate-700 text-left cursor-pointer"
+                            >
+                              Cambiar pago
+                            </button>
+                          )}
                           <button
                             onClick={() => {
                               setOpenMenuId(null);

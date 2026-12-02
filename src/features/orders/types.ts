@@ -71,16 +71,24 @@ export interface OrderItemRecord {
 
 // Deriva la acción principal del pedido a partir de su estado actual,
 // para que el botón siempre coincida con el estado real del servidor.
+// Pedidos de la app: se aprueban (Nuevo → En preparación), se preparan y, ya listos, se cobran
+// antes de entregarlos (Listo → Recogido). Mostrador cobra al crear la preparación.
 export const getPrimaryAction = (
-  status: OrderStatus
+  status: OrderStatus,
+  origin?: OrderOrigin,
+  paymentMethod?: OrderPaymentMethod
 ): { label: string; color: 'default' | 'success' } | null => {
   switch (status) {
     case 'Nuevo':
-      return { label: 'Cobrar', color: 'success' };
+      return origin === 'App'
+        ? { label: 'Aprobar', color: 'default' }
+        : { label: 'Cobrar', color: 'success' };
     case 'En preparación':
       return { label: 'Marcar listo', color: 'default' };
     case 'Listo':
-      return { label: 'Entregar', color: 'default' };
+      return origin === 'App' && !paymentMethod
+        ? { label: 'Cobrar', color: 'success' }
+        : { label: 'Entregar', color: 'default' };
     default:
       return null;
   }
