@@ -5,8 +5,8 @@ const productoSchema = z
   .object({
     id: z.string().trim().min(1).max(200),
     name: z.string().trim().min(1).max(120),
-    // Se recalcula en el servidor a partir de categoryLabel (ver orderController).
-    category: z.enum(["Bebidas", "Cocina", "Postres"]),
+    // Opcional: el servidor lo recalcula siempre a partir de categoryLabel (ver orderController).
+    category: z.enum(["Bebidas", "Cocina", "Postres"]).optional(),
     // Categoría real del menú (menuItems.category); debe existir en la base.
     categoryLabel: z.enum(CATEGORIAS_MENU),
     size: z.string().trim().max(30).optional(),
