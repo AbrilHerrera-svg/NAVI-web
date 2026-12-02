@@ -45,7 +45,7 @@ export const CashRegisterProvider = ({ children }: { children: ReactNode }) => {
             openedAtLabel: `Fondo inicial de efectivo · ${timeLabel(session.openedAt)}`,
             openedBy: session.openedBy,
           }
-        : { status: 'Cerrado', initialFund: 0, openedAtLabel: '', openedBy: '' },
+        : { status: 'Sin abrir', initialFund: 0, openedAtLabel: '', openedBy: '' },
     [session]
   );
 

@@ -119,10 +119,11 @@ export const OrdersProvider = ({ children }: { children: ReactNode }) => {
     let soldLines: ReturnType<typeof buildStockLines> | null = null;
 
     try {
-      // "Cobrar" es la transición Nuevo → En preparación: no se puede cobrar sin método de
-      // pago, y ahí se descuenta inventario real.
+      // Nuevo → En preparación: el pedido de mostrador se cobra aquí y ahí se descuenta
+      // inventario real. Los pedidos de la app pasan a producción sin cobro; se cobran al
+      // recogerlos (Listo → Recogido), pero el inventario se descuenta igual al empezar.
       if (order.status === 'Nuevo') {
-        if (!paymentMethod) {
+        if (!paymentMethod && order.origin !== 'App') {
           return { ok: false, reason: 'Elige un método de pago para cobrar el pedido.' };
         }
         if (order.cart) {

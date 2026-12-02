@@ -61,12 +61,15 @@ export default function OrdersPage({ onNavigateToNewOrder }: Props) {
     if (!result.ok && result.reason) notify.error(result.reason);
   };
 
-  // "Cobrar" (Nuevo → En preparación) exige elegir método de pago primero; las demás
-  // transiciones se intentan directo y, si el contexto las rechaza, se explica por qué.
+  // "Cobrar" exige método de pago: en mostrador al pasar Nuevo → En preparación; en pedidos
+  // de la app, al recogerlos (Listo → Recogido), porque antes no se les pide cobro.
+  // Las demás transiciones se intentan directo y, si el contexto las rechaza, se explica por qué.
   const handleAdvanceStatus = async (orderId: string) => {
     const order = orders.find((o) => o.id === orderId);
     if (!order) return;
-    if (order.status === 'Nuevo') {
+    const necesitaCobro =
+      order.status === 'Nuevo' ? order.origin !== 'App' : order.status === 'Listo' && order.origin === 'App' && !order.paymentMethod;
+    if (necesitaCobro) {
       setChargeOrderId(orderId);
       return;
     }
