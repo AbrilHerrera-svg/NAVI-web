@@ -1,11 +1,14 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { db } from "../config/firebase";
 import { siguienteFolio } from "./counterModel";
+import { inicioDelDia } from "../utils/fechas";
 
 const orders = db.collection("orders");
 
+// Solo los pedidos creados hoy: cada día el panel empieza en blanco.
+// Los pedidos de días anteriores siguen en la base (Ventas los usa), solo no se listan.
 export const listarPedidos = async () => {
-  const snap = await orders.get();
+  const snap = await orders.where("creadoEn", ">=", Timestamp.fromDate(inicioDelDia())).get();
   return snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
 };
 
