@@ -23,11 +23,23 @@ const extraSchema = z
   })
   .strict();
 
+// Opción elegida de un grupo de modificadores (productModifiers). El precio lo vuelve a
+// validar el servidor contra la base (ver services/precios.ts).
+const modificadorSchema = z
+  .object({
+    groupId: z.string().trim().min(1).max(200),
+    optionId: z.string().trim().min(1).max(100),
+    name: z.string().trim().min(1).max(120),
+    price: z.number().nonnegative(),
+  })
+  .strict();
+
 const cartItemSchema = z
   .object({
     product: productoSchema,
     quantity: z.number().int().positive(),
     extras: z.array(extraSchema).max(50),
+    modifiers: z.array(modificadorSchema).max(50).optional(),
     prepared: z.boolean().optional(),
   })
   .strict();

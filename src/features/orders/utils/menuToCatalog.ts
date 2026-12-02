@@ -20,7 +20,7 @@ const inferCategory = (menuCategory: string): ProductItem['category'] => CATEGOR
 // conserva igual al del Menú para que coincida con recipesByProductId.
 export const menuItemToProductVariants = (item: MenuItem): ProductItem[] => {
   const category = inferCategory(item.category);
-  const base = { id: item.id, name: item.name, category, categoryLabel: item.category };
+  const base = { id: item.id, name: item.name, category, categoryLabel: item.category, modifiers: item.modifiers ?? [] };
   const variants: ProductItem[] = [];
 
   if (item.priceMed != null) variants.push({ ...base, size: 'MED', price: item.priceMed });

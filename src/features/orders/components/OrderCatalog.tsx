@@ -82,7 +82,7 @@ export const OrderCatalog = ({ products, onAddProduct, onOpenExtras, isAvailable
                         {variant.size ? `${variant.size} · ` : ''}${variant.price}
                       </span>
                       <div className="flex items-center gap-2">
-                        {variant.category === 'Bebidas' && (
+                        {(variant.category === 'Bebidas' || (variant.modifiers?.length ?? 0) > 0) && (
                           <button
                             onClick={() => onOpenExtras(variant)}
                             disabled={!available}

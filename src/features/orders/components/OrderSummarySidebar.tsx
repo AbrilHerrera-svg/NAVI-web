@@ -22,7 +22,8 @@ export const OrderSummarySidebar = ({ cart, onRemoveItem, onEditExtras, onReques
 
   const extrasTotal = cart.reduce((acc, item) => {
     const itemExtras = item.extras.reduce((eAcc, e) => eAcc + e.price * e.quantity, 0);
-    return acc + itemExtras * item.quantity;
+    const itemModifiers = (item.modifiers ?? []).reduce((mAcc, m) => mAcc + m.price, 0);
+    return acc + (itemExtras + itemModifiers) * item.quantity;
   }, 0);
 
   const grandTotal = productsTotal + extrasTotal;
@@ -44,7 +45,7 @@ export const OrderSummarySidebar = ({ cart, onRemoveItem, onEditExtras, onReques
             <p className="text-xs text-slate-400 text-center py-4">No hay productos agregados</p>
           ) : (
             cart.map((item, idx) => {
-              const canEditExtras = item.product.category === 'Bebidas';
+              const canEditExtras = item.product.category === 'Bebidas' || (item.product.modifiers?.length ?? 0) > 0;
               return (
                 <div
                   key={idx}
@@ -77,6 +78,12 @@ export const OrderSummarySidebar = ({ cart, onRemoveItem, onEditExtras, onReques
                     <div key={eIdx} className="flex justify-between text-[11px] text-[#5960A1] pl-3">
                       <span>+ {ex.name} ×{ex.quantity}</span>
                       <span>${ex.price * ex.quantity}</span>
+                    </div>
+                  ))}
+                  {(item.modifiers ?? []).map((mod, mIdx) => (
+                    <div key={`mod-${mIdx}`} className="flex justify-between text-[11px] text-[#5960A1] pl-3">
+                      <span>• {mod.name}</span>
+                      <span>{mod.price > 0 ? `$${mod.price}` : 'Sin costo'}</span>
                     </div>
                   ))}
                 </div>

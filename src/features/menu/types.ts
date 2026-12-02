@@ -21,6 +21,25 @@ export const WEEK_DAYS = [
   { label: 'Dom', value: 0 },
 ] as const;
 
+// Una opción dentro de un grupo de modificadores (ej. "Leche de almendra" +$12).
+export interface ModifierOption {
+  id: string;
+  name: string;
+  price: number;
+  available: boolean;
+}
+
+// Grupo de modificadores que /api/menu devuelve ya filtrado a la categoría del producto.
+export interface ModifierGroup {
+  id: string;
+  name: string;
+  appliesToCategories: string[];
+  multipleSelection: boolean;
+  required: boolean;
+  active: boolean;
+  options: ModifierOption[];
+}
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -34,6 +53,8 @@ export interface MenuItem {
   // Solo se puede ordenar viernes, sábado o domingo (ej. pastas y Boneless). Fuera de
   // esos días no se considera disponible aunque `available` sea true.
   weekendOnly?: boolean;
+  // Grupos de modificadores activos para la categoría del producto (viene de /api/menu).
+  modifiers?: ModifierGroup[];
 }
 
 // Días en los que un producto "solo fin de semana" puede ordenarse: viernes(5), sábado(6), domingo(0).

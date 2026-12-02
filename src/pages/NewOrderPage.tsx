@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import type { ProductItem, CartItem, SelectedItemExtra, OrderPaymentMethod } from '../features/orders/types';
+import type {
+  ProductItem,
+  CartItem,
+  SelectedItemExtra,
+  SelectedItemModifier,
+  OrderPaymentMethod,
+} from '../features/orders/types';
 import { OrderCatalog } from '../features/orders/components/OrderCatalog';
 import { OrderExtrasView } from '../features/orders/components/OrderExtrasView';
 import { OrderSummarySidebar } from '../features/orders/components/OrderSummarySidebar';
@@ -47,7 +53,11 @@ export default function NewOrderPage() {
     if (!isProductAvailable(product)) return;
     setCart((prev) => {
       const existing = prev.find(
-        (item) => item.product.id === product.id && item.product.size === product.size && item.extras.length === 0
+        (item) =>
+          item.product.id === product.id &&
+          item.product.size === product.size &&
+          item.extras.length === 0 &&
+          (item.modifiers ?? []).length === 0
       );
       if (existing) {
         return prev.map((item) =>
@@ -59,18 +69,18 @@ export default function NewOrderPage() {
   };
 
   // Guardar producto con extras seleccionados (nuevo renglón o edición de uno existente)
-  const handleAddWithExtras = (extras: SelectedItemExtra[]) => {
+  const handleAddWithExtras = (extras: SelectedItemExtra[], modifiers: SelectedItemModifier[]) => {
     if (!activeExtraProduct) return;
 
     if (editingCartIndex !== null) {
-      setCart((prev) => prev.map((item, i) => (i === editingCartIndex ? { ...item, extras } : item)));
+      setCart((prev) => prev.map((item, i) => (i === editingCartIndex ? { ...item, extras, modifiers } : item)));
       setActiveExtraProduct(null);
       setEditingCartIndex(null);
       return;
     }
 
     if (!isProductAvailable(activeExtraProduct)) return;
-    setCart((prev) => [...prev, { product: activeExtraProduct, quantity: 1, extras }]);
+    setCart((prev) => [...prev, { product: activeExtraProduct, quantity: 1, extras, modifiers }]);
     setActiveExtraProduct(null);
   };
 
@@ -109,7 +119,8 @@ export default function NewOrderPage() {
     const productsTotal = cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
     const extrasTotal = cart.reduce((acc, item) => {
       const itemExtras = item.extras.reduce((eAcc, e) => eAcc + e.price * e.quantity, 0);
-      return acc + itemExtras * item.quantity;
+      const itemModifiers = (item.modifiers ?? []).reduce((mAcc, m) => mAcc + m.price, 0);
+      return acc + (itemExtras + itemModifiers) * item.quantity;
     }, 0);
 
     setSaving(true);
@@ -142,6 +153,7 @@ export default function NewOrderPage() {
         <OrderExtrasView
           product={activeExtraProduct}
           initialExtras={editingCartIndex !== null ? cart[editingCartIndex].extras : []}
+          initialModifiers={editingCartIndex !== null ? cart[editingCartIndex].modifiers ?? [] : []}
           isEditing={editingCartIndex !== null}
           onBack={() => {
             setActiveExtraProduct(null);

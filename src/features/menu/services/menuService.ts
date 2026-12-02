@@ -12,6 +12,7 @@ export const obtenerMenu = async (): Promise<MenuItem[]> => {
     prepTime: producto.prepTime ?? "",
     available: producto.available !== false,
     status: producto.status ?? "Activo",
+    modifiers: producto.modifiers ?? [],
   }));
 };
 

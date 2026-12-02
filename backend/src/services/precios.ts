@@ -8,6 +8,7 @@ type ItemCarrito = {
   product: { id: string; name: string; categoryLabel: string; size?: string; price: number };
   quantity: number;
   extras: { extraId: string; name: string; price: number; quantity: number }[];
+  modifiers?: { groupId: string; optionId: string; name: string; price: number }[];
 };
 
 type ProductoMenu = {
@@ -19,6 +20,15 @@ type ProductoMenu = {
 };
 
 type ExtraCatalogo = { price?: number; available?: boolean };
+
+type GrupoModificadorCatalogo = {
+  name?: string;
+  active?: boolean;
+  multipleSelection?: boolean;
+  required?: boolean;
+  appliesToCategories?: string[];
+  options?: { id: string; price?: number; available?: boolean }[];
+};
 
 const aCentavos = (monto: number) => Math.round(monto * 100);
 const sonIguales = (a: number, b: number) => Math.abs(a - b) < 0.005;
@@ -43,6 +53,11 @@ export const calcularTotalCarrito = async (cart: ItemCarrito[]): Promise<number>
 
   const productos = new Map(snapsProductos.map((s) => [s.id, s.data() as ProductoMenu | undefined]));
   const extras = new Map(snapsExtras.map((s) => [s.id, s.data() as ExtraCatalogo | undefined]));
+
+  // El catálogo de modificadores es chico: se leen los activos completos para poder exigir
+  // los obligatorios que aplican a cada producto, aunque el cliente no los haya mandado.
+  const gruposSnap = await db.collection("productModifiers").where("active", "==", true).get();
+  const grupos = new Map(gruposSnap.docs.map((d) => [d.id, d.data() as GrupoModificadorCatalogo]));
 
   let centavos = 0;
 
@@ -78,7 +93,46 @@ export const calcularTotalCarrito = async (cart: ItemCarrito[]): Promise<number>
       centavosExtras += aCentavos(extra.price) * extra.quantity;
     }
 
-    centavos += aCentavos(product.price) * item.quantity + centavosExtras * item.quantity;
+    // Modificadores: cada opción se valida contra su grupo y se cobra por unidad del producto.
+    const categoria = producto.category ?? "";
+    const conteo = new Map<string, number>();
+    const vistos = new Set<string>();
+    let centavosModificadores = 0;
+
+    for (const mod of item.modifiers ?? []) {
+      const grupo = grupos.get(mod.groupId);
+      if (!grupo) throw new ErrorCarrito(`El modificador no existe o está inactivo: ${mod.name}`);
+      if (!grupo.appliesToCategories?.includes(categoria)) {
+        throw new ErrorCarrito(`El modificador ${mod.name} no aplica a ${product.name}`);
+      }
+      const opcion = grupo.options?.find((o) => o.id === mod.optionId);
+      if (!opcion) throw new ErrorCarrito(`La opción no existe: ${mod.name}`);
+      if (opcion.available !== true) throw new ErrorCarrito(`La opción ya no está disponible: ${mod.name}`);
+      if (typeof opcion.price !== "number" || !sonIguales(opcion.price, mod.price)) {
+        throw new ErrorCarrito(`Precio incorrecto para la opción ${mod.name}`);
+      }
+      const clave = `${mod.groupId}/${mod.optionId}`;
+      if (vistos.has(clave)) throw new ErrorCarrito(`Opción repetida: ${mod.name}`);
+      vistos.add(clave);
+      conteo.set(mod.groupId, (conteo.get(mod.groupId) ?? 0) + 1);
+      centavosModificadores += aCentavos(opcion.price);
+    }
+
+    for (const [groupId, grupo] of grupos) {
+      if (!grupo.appliesToCategories?.includes(categoria)) continue;
+      const seleccionadas = conteo.get(groupId) ?? 0;
+      if (grupo.multipleSelection !== true && seleccionadas > 1) {
+        throw new ErrorCarrito(`Solo se puede elegir una opción en ${grupo.name ?? "un grupo"}`);
+      }
+      if (grupo.required === true && seleccionadas === 0) {
+        throw new ErrorCarrito(`Falta elegir ${grupo.name ?? "un modificador"} para ${product.name}`);
+      }
+    }
+
+    centavos +=
+      aCentavos(product.price) * item.quantity +
+      centavosExtras * item.quantity +
+      centavosModificadores * item.quantity;
   }
 
   return centavos / 100;

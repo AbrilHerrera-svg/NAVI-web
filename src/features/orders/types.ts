@@ -1,3 +1,5 @@
+import type { ModifierGroup } from '../menu/types';
+
 export interface ExtraOption {
   id: string;
   name: string;
@@ -11,6 +13,8 @@ export interface ProductItem {
   categoryLabel: string;
   size?: string;
   price: number;
+  // Grupos de modificadores que aplican al producto (leídos de /api/menu).
+  modifiers?: ModifierGroup[];
 }
 
 export interface SelectedItemExtra {
@@ -20,10 +24,19 @@ export interface SelectedItemExtra {
   quantity: number;
 }
 
+// Una opción elegida de un grupo de modificadores (por unidad del producto).
+export interface SelectedItemModifier {
+  groupId: string;
+  optionId: string;
+  name: string;
+  price: number;
+}
+
 export interface CartItem {
   product: ProductItem;
   quantity: number;
   extras: SelectedItemExtra[];
+  modifiers?: SelectedItemModifier[];
   // Marcado por cocina/barra cuando ese renglón ya está preparado. El pedido solo puede
   // pasar a "Listo" cuando todos sus renglones están preparados.
   prepared?: boolean;

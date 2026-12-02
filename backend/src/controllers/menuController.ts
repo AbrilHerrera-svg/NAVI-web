@@ -5,10 +5,23 @@ import {
   actualizarProducto,
   eliminarProducto,
 } from "../models/menuModel";
+import { listarModificadores } from "../models/modifierModel";
 
+// Cada producto trae los grupos de modificadores activos que aplican a su categoría
+// (campo `modifiers`), para que la web los lea del mismo /api/menu.
 export const getMenu = async (_req: Request, res: Response) => {
   try {
-    res.json(await listarMenu());
+    const [productos, modificadores] = await Promise.all([listarMenu(), listarModificadores()]);
+    const activos = modificadores.filter((mod: any) => mod.active === true);
+
+    res.json(
+      productos.map((producto: any) => ({
+        ...producto,
+        modifiers: activos.filter(
+          (mod: any) => Array.isArray(mod.appliesToCategories) && mod.appliesToCategories.includes(producto.category)
+        ),
+      }))
+    );
   } catch (error) {
     console.log(error);
     res.status(500).json({ mensaje: "Error en el servidor" });
