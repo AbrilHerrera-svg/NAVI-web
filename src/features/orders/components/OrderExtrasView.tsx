@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import type { ModifierGroup } from '../../menu/types';
 import type { ProductItem, SelectedItemExtra, SelectedItemModifier } from '../types';
 import Card from '../../../components/ui/Card';
@@ -87,11 +88,22 @@ export const OrderExtrasView = ({
 
   return (
     <div className="flex-1 space-y-6">
-      <div>
+      <div className="flex items-start gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Regresar al pedido"
+          title="Regresar al pedido"
+          className="mt-1 w-9 h-9 shrink-0 flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <div>
         <h1 className="text-2xl font-bold text-slate-900">{isEditing ? 'Editar extras' : 'Agregar extras'}</h1>
         <p className="text-sm text-slate-400 mt-1">
           {product.name} {product.size ? `${product.size} · ` : ''}${product.price} · elige los toppings
         </p>
+        </div>
       </div>
 
       {grupos.length > 0 && (

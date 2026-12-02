@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ProductItem } from '../types';
 import Card from '../../../components/ui/Card';
+import { MENU_CATEGORIES } from '../../menu/types';
 
 interface Props {
   products: ProductItem[];
@@ -12,11 +13,19 @@ interface Props {
 export const OrderCatalog = ({ products, onAddProduct, onOpenExtras, isAvailable }: Props) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('Todos');
 
-  const categories = ['Todos', 'Bebidas', 'Cocina', 'Postres'];
+  // Filtros = las categorías reales del menú que tienen productos vendibles hoy.
+  const categories = [
+    'Todos',
+    ...MENU_CATEGORIES.filter((cat) => products.some((p) => p.categoryLabel === cat)),
+  ];
 
   const filtered = selectedCategory === 'Todos'
     ? products
-    : products.filter((p) => p.category === selectedCategory);
+    : products.filter((p) => p.categoryLabel === selectedCategory);
+
+  const categoriaSeleccionadaEsBebida =
+    selectedCategory === 'Todos' ||
+    products.some((p) => p.categoryLabel === selectedCategory && p.category === 'Bebidas');
 
   // Agrupa variantes de tamaño (MED/GDE) del mismo producto en una sola tarjeta.
   const grouped: ProductItem[][] = [];
@@ -113,7 +122,7 @@ export const OrderCatalog = ({ products, onAddProduct, onOpenExtras, isAvailable
       </div>
 
       {/* Banner inferior de extras informativos: solo aplica a Bebidas */}
-      {selectedCategory !== 'Cocina' && selectedCategory !== 'Postres' && (
+      {categoriaSeleccionadaEsBebida && (
         <div className="bg-[#5960A1]/5 border border-[#5960A1]/15 rounded-xl p-4 text-xs text-slate-600">
           <span className="font-bold text-[#5960A1] block mb-1">Extras · solo bebidas</span>
           Topping Oreo, perlas de tapioca o gelatina de coco · $15 c/u.

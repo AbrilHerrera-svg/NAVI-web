@@ -3,6 +3,7 @@ import { useState } from "react";
 import Badge from "../../../components/ui/Badge";
 import Button from "../../../components/ui/Button";
 import { type OrderItemRecord, getPrimaryAction } from "../types";
+import { OrderCartDetail } from "./OrderCartDetail";
 
 interface Props {
   orders: OrderItemRecord[];
@@ -58,6 +59,7 @@ export const OrdersTableView = ({ orders, onAdvanceStatus, onOpenCancelModal }: 
                 </td>
                 <td className="py-3.5 px-4 text-slate-800">
                   {item.productsSummary}
+                  <OrderCartDetail cart={item.cart} />
                 </td>
                 <td className="py-3.5 px-4 font-bold text-slate-900">
                   ${item.total}

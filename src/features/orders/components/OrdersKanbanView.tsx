@@ -4,6 +4,7 @@ import Card from '../../../components/ui/Card';
 import Badge from '../../../components/ui/Badge';
 import Button from '../../../components/ui/Button';
 import type { BadgeColor } from '../../../components/ui/Badge';
+import { OrderCartDetail } from './OrderCartDetail';
 
 interface Props {
   orders: OrderItemRecord[];
@@ -60,6 +61,7 @@ export const OrdersKanbanView = ({ orders, onOpenCancelModal, onAdvanceStatus, o
                     <p className="text-xs font-semibold text-slate-800 leading-snug">
                       {order.productsSummary}
                     </p>
+                    <OrderCartDetail cart={order.cart} />
                   </div>
 
                   {needsPrepChecklist && (
