@@ -54,6 +54,30 @@ export const OrdersProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [reloadKey]);
 
+  // Refresco en segundo plano: los pedidos que cambian desde la app móvil aparecen sin recargar.
+  // Se omite mientras hay una acción en curso para no pisar un cambio recién hecho.
+  const refrescarEnSegundoPlano = useCallback(async () => {
+    if (busy.current.size > 0) return;
+    try {
+      const datos = await obtenerPedidos();
+      setOrders(newestFirst(datos));
+    } catch {
+      // Si falla, el siguiente intento vuelve a traer los datos.
+    }
+  }, []);
+
+  useEffect(() => {
+    const intervalo = window.setInterval(refrescarEnSegundoPlano, 30_000);
+    const alVolverALaPestana = () => {
+      if (document.visibilityState === 'visible') refrescarEnSegundoPlano();
+    };
+    document.addEventListener('visibilitychange', alVolverALaPestana);
+    return () => {
+      window.clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', alVolverALaPestana);
+    };
+  }, [refrescarEnSegundoPlano]);
+
   const reload = useCallback(() => {
     setLoading(true);
     setReloadKey((key) => key + 1);
