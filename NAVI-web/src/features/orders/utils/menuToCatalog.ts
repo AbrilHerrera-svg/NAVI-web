@@ -1,11 +1,18 @@
 import type { MenuItem } from '../../menu';
 import type { ProductItem } from '../types';
 
-const inferCategory = (menuCategory: string): ProductItem['category'] => {
-  if (menuCategory.startsWith('Cocina')) return 'Cocina';
-  if (menuCategory === 'Postres') return 'Postres';
-  return 'Bebidas';
+// Mismo mapeo que backend/src/lib/categorias.ts (el servidor lo vuelve a aplicar al guardar).
+const CATEGORIA_PEDIDO: Record<string, ProductItem['category']> = {
+  'Café Caliente': 'Bebidas',
+  'Bebidas Frías': 'Bebidas',
+  'Té con leche': 'Bebidas',
+  'Té e Infusiones': 'Bebidas',
+  'Panadería': 'Cocina',
+  'Desayunos': 'Cocina',
+  'Postres': 'Postres',
 };
+
+const inferCategory = (menuCategory: string): ProductItem['category'] => CATEGORIA_PEDIDO[menuCategory] ?? 'Bebidas';
 
 // Convierte un producto del Menú en las variantes que se pueden vender en Nuevo pedido.
 // Toda bebida con MED y/o GDE genera una tarjeta por tamaño (no se puede vender sin

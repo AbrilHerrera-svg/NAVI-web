@@ -1,11 +1,14 @@
 import { z } from "zod";
+import { CATEGORIAS_MENU } from "../lib/categorias";
 
 const productoSchema = z
   .object({
     id: z.string().trim().min(1).max(200),
     name: z.string().trim().min(1).max(120),
+    // Se recalcula en el servidor a partir de categoryLabel (ver orderController).
     category: z.enum(["Bebidas", "Cocina", "Postres"]),
-    categoryLabel: z.string().trim().min(1).max(60),
+    // Categoría real del menú (menuItems.category); debe existir en la base.
+    categoryLabel: z.enum(CATEGORIAS_MENU),
     size: z.string().trim().max(30).optional(),
     price: z.number().nonnegative(),
   })
