@@ -4,6 +4,7 @@ import {
   buscarPedido,
   crearPedido,
   actualizarPedido,
+  eliminarPedido,
   listarPedidosPorCliente,
 } from "../models/orderModel";
 import { buscarUsuarioPorUid } from "../models/userModel";
@@ -76,11 +77,44 @@ export const putPedido = async (req: Request, res: Response) => {
         await enviarNotificacion(
           cliente.fcmToken,
           `Pedido ${pedidoAntes.orderNumber ?? ""}`.trim(),
-          mensajePorEstadoPedido(req.body.status)
+          mensajePorEstadoPedido(req.body.status),
+          { pedidoId: req.params.id }
         );
       }
     }
 
+    res.json({ ok: true });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ mensaje: "Error en el servidor" });
+  }
+};
+
+// Un cliente de la app cancela su propio pedido, solo mientras siga "Nuevo"
+// (todavía no entra a preparación). El staff cancela desde putPedido
+// (status: "Cancelado") en vez de borrar el documento.
+export const deletePedido = async (req: Request, res: Response) => {
+  try {
+    const pedido = (await buscarPedido(req.params.id)) as
+      | { customerUid?: string; status?: string }
+      | null;
+
+    if (!pedido) {
+      res.status(404).json({ mensaje: "Pedido no encontrado" });
+      return;
+    }
+
+    if (pedido.customerUid !== req.uid) {
+      res.status(403).json({ mensaje: "No puedes cancelar un pedido que no es tuyo" });
+      return;
+    }
+
+    if (pedido.status !== "Nuevo") {
+      res.status(400).json({ mensaje: "Este pedido ya no se puede cancelar" });
+      return;
+    }
+
+    await eliminarPedido(req.params.id);
     res.json({ ok: true });
   } catch (error) {
     console.log(error);
@@ -109,7 +143,9 @@ export const postNotificarPedido = async (req: Request, res: Response) => {
       return;
     }
 
-    await enviarNotificacion(cliente.fcmToken, req.body.title, req.body.body);
+    await enviarNotificacion(cliente.fcmToken, req.body.title, req.body.body, {
+      pedidoId: req.params.id,
+    });
     res.json({ ok: true });
   } catch (error) {
     console.log(error);

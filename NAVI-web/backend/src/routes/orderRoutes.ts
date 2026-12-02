@@ -5,6 +5,7 @@ import {
   getMisPedidos,
   postPedido,
   putPedido,
+  deletePedido,
   postNotificarPedido,
 } from "../controllers/orderController";
 import { ROLES_STAFF, requireRole } from "../middleware/auth";
@@ -22,6 +23,9 @@ router.get("/mine", getMisPedidos);
 router.get("/:id", requireRole(...ROLES_STAFF), validateIdParam("id"), getPedido);
 router.post("/", validateBody(crearPedidoSchema), postPedido);
 router.put("/:id", requireRole(...ROLES_STAFF), validateIdParam("id"), validateBody(actualizarPedidoSchema), putPedido);
+// Cancelar el propio pedido (cliente de la app): el controlador valida
+// dueño y que siga "Nuevo", no requiere rol de staff.
+router.delete("/:id", validateIdParam("id"), deletePedido);
 // Mensaje manual del staff a este pedido (no una promoción a todos los clientes).
 router.post(
   "/:id/notify",
