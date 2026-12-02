@@ -77,7 +77,8 @@ export const putPedido = async (req: Request, res: Response) => {
         await enviarNotificacion(
           cliente.fcmToken,
           `Pedido ${pedidoAntes.orderNumber ?? ""}`.trim(),
-          mensajePorEstadoPedido(req.body.status)
+          mensajePorEstadoPedido(req.body.status),
+          { pedidoId: req.params.id }
         );
       }
     }
@@ -142,7 +143,9 @@ export const postNotificarPedido = async (req: Request, res: Response) => {
       return;
     }
 
-    await enviarNotificacion(cliente.fcmToken, req.body.title, req.body.body);
+    await enviarNotificacion(cliente.fcmToken, req.body.title, req.body.body, {
+      pedidoId: req.params.id,
+    });
     res.json({ ok: true });
   } catch (error) {
     console.log(error);
