@@ -52,7 +52,7 @@ Debe responder en `http://localhost:3000`.
 
 ## 3. Configurar el frontend
 
-En otra terminal, desde la carpeta raíz `NAVI-web/`:
+En otra terminal, desde la raíz del proyecto (donde está `package.json`):
 
 ```powershell
 npm install
@@ -91,7 +91,7 @@ Para entrar a la app necesitas un usuario que exista tanto en Firebase Auth como
 ## Estructura
 
 ```
-NAVI-web/
+NAVI-web/                # raíz del proyecto
 ├── src/                  # Frontend (React)
 │   ├── features/         # Un módulo por área: auth, orders, menu, inventory, ...
 │   │   └── <módulo>/     # components/, context/, services/, types.ts
@@ -113,9 +113,9 @@ NAVI-web/
 
 | Dónde | Comando | Qué hace |
 |---|---|---|
-| `NAVI-web/` | `npm run dev` | Frontend en modo desarrollo |
-| `NAVI-web/` | `npm run build` | Verifica tipos y genera `dist/` |
-| `NAVI-web/` | `npm run lint` | ESLint |
+| raíz | `npm run dev` | Frontend en modo desarrollo |
+| raíz | `npm run build` | Verifica tipos y genera `dist/` |
+| raíz | `npm run lint` | ESLint |
 | `backend/` | `npm run dev` | API en modo desarrollo |
 | `backend/` | `npm start` | API sin recarga automática |
 
